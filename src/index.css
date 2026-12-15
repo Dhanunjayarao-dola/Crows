@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --crow-bg-main: #0d1018;
+  --crow-bg-secondary: #141824;
+  --crow-bg-surface: #1b2030;
+  --crow-bg-hover: #22283c;
+  --crow-accent: #8b5cf6;
+  --crow-accent-hover: #7c3aed;
+  --crow-accent-lavender: #b8a5f5;
+  --crow-accent-subtle: rgba(139, 92, 246, 0.14);
+  --crow-text-primary: #f1f2f6;
+  --crow-text-secondary: #9da5b5;
+  --crow-text-muted: #768096;
+  --crow-border: #292e3d;
+  --crow-border-strong: #394156;
+  --crow-success: #35b88a;
+  --crow-success-bg: rgba(53, 184, 138, 0.12);
+  --crow-warning: #e5b45c;
+  --crow-warning-bg: rgba(229, 180, 92, 0.12);
+  --crow-error: #e66b75;
+  --crow-error-bg: rgba(230, 107, 117, 0.12);
+  --crow-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+html.light {
+  color-scheme: light;
+  --crow-bg-main: #f6f7fb;
+  --crow-bg-secondary: #ffffff;
+  --crow-bg-surface: #eef0f6;
+  --crow-bg-hover: #e4e7f0;
+  --crow-accent: #7c3aed;
+  --crow-accent-hover: #6d28d9;
+  --crow-accent-lavender: #5b21b6;
+  --crow-accent-subtle: rgba(124, 58, 237, 0.1);
+  --crow-text-primary: #111827;
+  --crow-text-secondary: #475569;
+  --crow-text-muted: #64748b;
+  --crow-border: #dce0ec;
+  --crow-border-strong: #c4cadb;
+  --crow-success: #0f766e;
+  --crow-success-bg: rgba(15, 118, 110, 0.1);
+  --crow-warning: #b45309;
+  --crow-warning-bg: rgba(180, 83, 9, 0.1);
+  --crow-error: #be123c;
+  --crow-error-bg: rgba(190, 18, 60, 0.1);
+  --crow-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--crow-bg-main);
+    color: var(--crow-text-primary);
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Manrope", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--crow-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Approved Mascot Entrance & Calm Floating Motion (~2s entrance, static reduced-motion fallback) */
+@keyframes crowMascotEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+    filter: brightness(0.9);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+    filter: brightness(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes crowMascotSettle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+.crow-mascot-enter {
+  animation: crowMascotEnter 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.crow-mascot-settled {
+  animation: crowMascotSettle 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crow-mascot-enter,
+  .crow-mascot-settled {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

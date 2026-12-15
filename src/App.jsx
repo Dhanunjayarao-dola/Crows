@@ -1,0 +1,111 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NAVIGATION_ITEMS } from './config/navigation';
+import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AppShell } from './components/layout/AppShell';
+import { LoadingState } from './components/ui/Primitives';
+import {
+  LoginPage,
+  RegisterPage,
+  ResetPasswordPage,
+  StudentOnboardingPage,
+} from './pages/auth/AuthPages';
+import { StudentHomePage } from './pages/home/StudentHomePage';
+import { MyPreparationPage } from './pages/preparation/MyPreparationPage';
+import {
+  CreatorAnalyticsPage,
+  CreatorOnboardingPage,
+  CreatorPublicProfilePage,
+  CreatorSpacePage,
+} from './pages/creator/CreatorPages';
+import {
+  AcademiesDiscoveryPage,
+  AcademyDashboardPage,
+  AcademyOnboardingPage,
+  AcademyPublicProfilePage,
+} from './pages/academies/AcademyPages';
+import { AccountSettingsPage } from './pages/account/AccountSettingsPage';
+import { FuturePhasePage } from './pages/common/FuturePhasePage';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      retry: 1,
+    },
+  },
+});
+
+function ProtectedRoute({ children }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <LoadingState label="Restoring CROW session..." />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return children;
+}
+
+export function CrowRoutes() {
+  const futureModules = NAVIGATION_ITEMS.filter((item) => !item.available);
+
+  return (
+    <Routes>
+      {/* Public Auth Routes */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+      {/* Authenticated App Shell */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<StudentHomePage />} />
+        <Route path="/onboarding" element={<StudentOnboardingPage />} />
+        <Route path="/preparation" element={<MyPreparationPage />} />
+
+        {/* Creator Space & Public Profiles */}
+        <Route path="/creator" element={<CreatorSpacePage />} />
+        <Route path="/creator/onboarding" element={<CreatorOnboardingPage />} />
+        <Route path="/creator/analytics" element={<CreatorAnalyticsPage />} />
+        <Route path="/creators/:handle" element={<CreatorPublicProfilePage />} />
+
+        {/* CROW Academies & Academy Account Foundation */}
+        <Route path="/academies" element={<AcademiesDiscoveryPage />} />
+        <Route path="/academies/onboarding" element={<AcademyOnboardingPage />} />
+        <Route path="/academies/dashboard" element={<AcademyDashboardPage />} />
+        <Route path="/academies/:slug" element={<AcademyPublicProfilePage />} />
+
+        {/* Account Settings */}
+        <Route path="/settings" element={<AccountSettingsPage />} />
+
+        {/* Phase 2-6 Honest Navigation Destinations */}
+        {futureModules.map((mod) => (
+          <Route
+            key={mod.id}
+            path={mod.path}
+            element={<FuturePhasePage moduleMeta={mod} />}
+          />
+        ))}
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <CrowRoutes />
+          </BrowserRouter>
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
+}

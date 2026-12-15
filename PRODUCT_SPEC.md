@@ -1,0 +1,159 @@
+# CROW --- PRODUCT_SPEC.md --- V5.0 consolidated implementation specification
+
+## 1. Project objective
+
+Build a functional desktop-first collective learning and preparation ecosystem for Indian competitive examination aspirants, independent educators, experienced aspirants and coaching institutes. Learn. Teach. Discuss. Grow. Prioritize preparation, knowledge exchange and collective success, not social popularity. Initially support RRB JE, RRB NTPC, SSC JE, SSC CGL, GATE, banking, UPSC and state examinations; extensible exam/subject taxonomy. Not an Instagram clone, conventional LMS or generic coaching website.
+
+## 2. Development instructions
+
+Inspect existing repository https://github.com/Dhanunjayarao-dola/Crows and preserve existing files and history. Plan architecture, schema, permissions and reusable design before implementation. Implement and test module by module. Every implemented control must work; clearly identify unavailable integrations and test adapters. Do not fabricate success. Current local repository reportedly contains README and approved logo; Git, Node and npm are reportedly installed. Verify locally. Implement Phase 1 only and await approval before Phase 2. Do not push without approval.
+
+## 3. Original branding and animated logo (final override)
+
+Use the existing approved mascot at `public/branding/logoCROW.jpeg` exactly as provided. This supersedes earlier geometric logo redesign instructions. Calm, clever, composed anime-inspired crow; standalone mascot primary, CROW wordmark optional. Preserve colors and expression. JPEG is opaque; do not claim transparency or rename JPEG to PNG. If an approved transparent PNG is supplied later, replace through a centralized asset reference. Use subtle CSS entrance/floating motion, approximately two seconds, static reduced-motion fallback; no full replay on navigation. Create favicon and appropriately sized icon variants without redesigning mascot. No copied franchise assets; commercial IP clearance remains unresolved.
+
+## 4. UI/UX design system
+
+Desktop-first 1440×900 and 1920×1080; responsive tablet/mobile secondary. Calm premium preparation workspace. Dark palette background #0D1018, secondary #141824, surface #1B2030, accent #8B5CF6, lavender #B8A5F5, text #F1F2F6, muted #9DA5B5, border #292E3D, success #35B88A, warning #E5B45C, error #E66B75. Accessible light theme. Inter or Manrope, Lucide icons, reusable typography, spacing, forms, modals and navigation. Avoid excessive neon, gradients, rounded cards, oversized stats, generic education icons, Instagram layout. Keyboard access, focus indicators, contrast and reduced motion.
+
+## 5. Roles and accounts
+
+Student, individual creator, coaching institute, institute administrator, institute faculty, platform administrator. Student may also become creator within same account. Institutes support multiple faculty/admins and least-privilege assignments. Enforce backend authorization and database policies, not frontend checks alone.
+
+## 6. Authentication and onboarding
+
+Supabase Auth: email registration, verification, login, password reset, sessions, logout, Google when configured, profile/account settings and deletion workflow. Student: name, avatar, target exams, subjects, languages, preparation stage, optional exam date, privacy. Creator: bio, education, expertise, exam experience, languages, interests, public/private preparation, optional verification. Institute: name, official contact, description, exams, faculty, verification documents, authorized admin. Separate financial onboarding.
+
+## 7. Global navigation
+
+Persistent collapsible desktop sidebar: Home, Daily Briefings, Study Rooms, Hourly Learning, CROW Academies, Public Interaction Box, Roadmaps, Resources, Job Information, My Preparation, My Library, Creator Space when applicable. Top bar: mascot, global search, notifications, create menu, theme and account. Avoid duplicated navigation.
+
+## 8. Student home and discovery
+
+Today's preparation, continue studying, upcoming targets, briefings, active Study Rooms, upcoming Hourly Learning, academies, public questions, roadmaps, resources, recruitment updates. Personalize by exams, subjects, interests and preparation; allow exploration beyond chosen categories. No engagement-first ranking.
+
+## 9. Daily Briefings
+
+Approximately two-minute daily creator videos: topics completed, subjects, PYQs, progress, tomorrow's plan, discoveries, short explanations, strategies and mistakes. Publishing inputs: video, title, description, exam, subject, topic, preparation date, optional linked calendar entry, captions/transcript, visibility, thumbnail. Upload progress, processing, preview, publish. Desktop discovery player with creator, context, tags, related briefings, date, save/follow/share/report/profile. Searchable and date-linked; circulate relevant briefings across learner discovery, not Instagram-style reels or vanity metrics.
+
+## 10. Creator Space
+
+Preparation-first dashboard: identity, current preparation mode, today's subjects/topics/tasks, completed/pending, recorded duration, notes, timetable, independent timer, calendar preview/history/targets. Create & Share: briefing, Study Room, Hourly Learning, resource, roadmap/timetable, group discussion. My Content: briefings, streams, teaching sessions, resources, roadmaps, drafts. Upcoming teaching, discussions, milestones and exams. Public mode selectively shares preparation; private mode teaches without exposing personal progress. Separate analytics for followers, content performance, bookings, earnings, attendance, sales and settlements; never dominate dashboard.
+
+## 11. Creator profiles
+
+Identity, bio, exam experience, expertise, languages, verification, shared calendar, briefings, Study Rooms, Hourly Learning, roadmaps, resources and public Q&A. Follow, save, report. Respect privacy; no popularity-first rankings.
+
+## 12. Study Rooms
+
+Free one-way creator broadcasts for silent study, preparation, PYQs, explanation, revision and discussion. Viewers cannot broadcast camera/mic. Host start/end, camera/mic, screen share, title/topic, chat toggle, slow mode, moderation, removal and optional selected educational recording. Silent study chat off by default; full-day recording off by default. Viewer sees stream, host, topic, duration, shared timetable, independent timer, chat if enabled and resources. Viewer timer independent of stream. LiveKit, suitable one-way delivery, reconnection and clear states.
+
+## 13. Hourly Learning
+
+Independent one-to-one or small-group sessions, free/paid, host-defined capacity. Inputs: title, exam, subject, topic, objectives, difficulty, language, description, prerequisites, format, capacity, date/time, duration, price per student, materials, recording availability, cancellation policy. Example: Network Theory Two-Port Networks, RRB JE/SSC JE Electrical, 60 min, 3 students, illustrative ₹30/student, Z/Y/ABCD and PYQs. Filter by exam, subject, topic, teacher, language, difficulty, date, price, availability, format. Cards emphasize objectives. Booking: select, review, transactional temporary capacity reservation, payment, backend verification, confirmation, notification, timed access, attendance, feedback, earnings eligibility. Handle expiry, late/failed payment, cancellation and simultaneous bookings safely.
+
+## 14. CROW Academies
+
+Dedicated institute discovery, not renamed Tuition/Tutorials. Verified institutes, exams, faculty, courses, subjects, languages, duration, price, live/recorded availability, objectives, previews and feedback. Public institute profile with policies. Course inputs: title, exam, description, syllabus, subjects, modules, lessons, faculty, language, dates, duration, live schedule, recordings, materials, assessments, price, capacity, previews, enrolment rules. Free and paid courses.
+
+## 15. Academy Dashboard
+
+Institute profile and verification; course create/edit/publish, modules, lessons, schedules, faculty assignment, materials, price, enrolment. Faculty invites, qualifications, subjects, courses, batches, permissions and schedules; faculty access only assigned students/courses. Student enrolments, batches, attendance, access, assessment results and progress. MCQs, timed exams, quizzes, practice tests, assignments, explanations and history. Separate analytics for enrolment, participation, attendance, completion, finances and settlements. Faculty use the SAME Unified Live Classroom, never a duplicate live system.
+
+## 16. Unified Live Classroom
+
+One UI, API, session model, recording infrastructure and permission system for individual creators, Hourly Learning, academy faculty and discussion hosts; ownership/host/enrolment differ. Desktop central teaching workspace, teacher camera, participants, collapsible chat, toolbar, session info, recording indicator and timer. Teacher camera/mic; student mic permission, optional camera, devices, raise hand, mute, reconnect. Browser tab/window/screen share. Synchronized whiteboard: freehand, shapes, lines/arrows, equations, text, pages, eraser, undo/redo, save/export, optional student annotation. PDF and secure PPT/PPTX rendering/conversion, navigation, zoom, highlight and annotation. Chat, Q&A, polls, quizzes, announcements, breakout rooms. Host controls admission, removal, mic/camera, sharing, annotation, chat, downloads, recording and breakout assignments. Recording consent/indicator, restricted access, retention; attendance entry/exit, duration and export. Backend-generated LiveKit tokens; no exposed secrets.
+
+## 17. Public Interaction Box
+
+Searchable public educational Q&A, not DMs or generic comments. Question title, details, exam, subject, topic, attachments, optional public anonymity, answers, follow-ups, accepted answer, save, search, notifications, report. Creator moderation, abuse protection; authorized moderators can identify anonymous posters.
+
+## 18. Roadmaps and timetables
+
+Free 30-day, 90-day, six-month, subject, revision, PYQ and exam plans. Builder: title, exam, duration, description, prerequisites, subjects, weekly objectives, daily tasks, estimated duration, milestones, revision cycles, resources. Follow, copy, customize, reschedule, complete, track, add tasks. Copies independent unless student explicitly applies updates.
+
+## 19. Preparation Calendar
+
+Monthly/weekly/daily, date navigation, today and history. Each date aggregates planned subjects/topics, completed/partial/pending/additional topics, actual duration, timer sessions, documents, notes, linked briefing, tasks, PYQ targets/progress. Illustrative Nov 25: Network Theory Z/Y completed, ABCD partial, 40 PYQs, 5h35m, 4/5 tasks, briefing. Targets: subject/syllabus completion, revision, PYQs, exam dates, custom milestones; title, description, exam, subject, date, linked tasks, progress/status. Private, public or selectively shared entries. Private notes/documents never public or indexed.
+
+## 20. Floating Study Timer
+
+Persistent throughout navigation and PDF reader. Start/pause/resume/stop-save/reset confirmation, subject/topic/document/note, minimize/expand, drag/resize, remember position/size. Timestamp-based source of truth, not JS interval. Store start, pause/resume events, stop, status and metadata; exclude paused time. Recover after refresh/closure/reconnection, prevent duplicate active/overlapping sessions, save backend, split across correct calendar dates including midnight. Timer never automatically completes tasks. Compare planned vs actual separately.
+
+## 21. CROW Study Workspace and PDF Reader
+
+Functional PDF.js reader: pages/input, zoom, fullscreen, thumbnails, text search/selection, last page/resume, authorized download, lazy rendering. Highlight, underline, page notes, bookmarks, important sections, annotation search/edit/delete; separate from original, private by default. Personal library uploads, folders, exam/subject/topic, purchases, recent docs, synced progress. Workflow: open PDF, choose subject/topic, timer, read/annotate, pause/resume, stop/save, calendar records document, topic, duration/date/note/progress. Opening PDF is not study. Authenticated signed URLs, protected personal/paid docs.
+
+## 22. Resources Marketplace
+
+Original notes, formula sheets, PYQ explanations, revision/practice documents, summaries, plans. Publishing: title, description, exam, subject, topic, language, file, preview, free/paid, price, download permission, copyright declaration. ₹10--49 illustrative only. Discover, preview, buy, in-app read, authorized download, history, feedback, copyright report, refund requests. Protect paid access; no unauthorized copyrighted textbooks/coaching materials.
+
+## 23. Job Information Hub
+
+Recruitment notices, eligibility, age, qualifications, vacancies, zone/category, deadlines, application links, post preferences, pattern, syllabus, admit cards, results, cutoffs, DV. Organization, notification number, official URL, publication and verification dates, application status. Distinguish official from commentary; no fictional vacancies. Saved jobs, reminders and calendar integration.
+
+## 24. Study tracking and consistency
+
+Recorded duration, tasks, current/longest streak, preparation days, weekly/monthly and subject progress, milestones, planned vs actual. Rest days/configurable schedules. App opens and short video views do not count. Distinguish timer, self-report, tasks, reading and classroom participation. Streaks not proof of learning or addictive mechanics.
+
+## 25. Weekly group discussions
+
+Free/paid scheduled educational discussions: strategy, current affairs, PYQs, application guidance, revision, problem solving. Title, description, exam, topic, date/time, duration, capacity, price, objectives. Reuse booking and Unified Live Classroom.
+
+## 26. Global CROW Search Engine
+
+Search all briefings, recorded videos, live Study Rooms, upcoming classes, Hourly Learning, academy courses, PDFs/resources, creators, academies, public Q&A, roadmaps and jobs. Persistent search, autocomplete, suggestions, recent searches, subjects, category tabs, filters, sorting, pagination, loading/empty states. Filters exam, subject, topic, type, creator, academy, language, difficulty, free/paid, live/recorded, date, availability. Rank relevance, educational usefulness, verified metadata, freshness, availability; not followers/views/payment. PostgreSQL full-text search/indexes, optional trigram, extensible Meilisearch/OpenSearch, authorized transcripts. Private records never public-indexed; paid listings discoverable but content protected; direct result links.
+
+## 27. Payment architecture
+
+Direct INR per transaction; no compulsory coins/wallet or static personal QR/screenshots. Razorpay candidate, UPI/cards/net banking/transaction-specific QR where supported. Hourly Learning, academy enrolments, resources, discussions. Backend validates price, creates unique order linked to purchase/reservation, checkout, verifies signatures/webhooks/order/amount/currency, idempotent update, confirms access, records transaction, notifies, approved provider transfers. Evaluate Razorpay Route linked accounts, provider verification, configurable commission, gateway fees, taxes, adjustments, earnings, transfers and settlements. No unapproved escrow. Provider approval/legal requirements before production. Student/host/institute cancellations, incomplete sessions, resource requests, disputes, full/partial refunds, reversals. Separate order/payment/refund/transfer/settlement states including pending, authorized, captured, failed, cancelled, refund pending/refunded, settlement pending/settled, transfer failed. Test mode initially.
+
+## 28. Notifications
+
+In-app centre, preferences, configured email provider. Booked classes, streams, followed creator briefings, answers, academy announcements, targets, exam deadlines, payment/refund/cancellation and faculty invitations. No engagement spam.
+
+## 29. Platform administration
+
+Secure separate admin: users, creator/institute/faculty verification, taxonomy, content moderation, copyright/Q&A/stream/classroom reports, payments, refunds/disputes, commissions, recruitment, feature flags, audit logs, health. Least privilege, stronger authentication for sensitive actions, record financial/moderation changes.
+
+## 30. Technical architecture
+
+React, Vite, JavaScript (JSDoc where useful), Tailwind CSS, React Router, TanStack Query, Lucide React, PDF.js, LiveKit React SDK, CSS/Motion. Supabase PostgreSQL, Auth, Realtime, Edge Functions, RLS, migrations, server validation. LiveKit Cloud WebRTC; HLS where justified for one-way broadcast; server tokens. Cloudflare R2/CDN, signed uploads/access, metadata/validation, separate background transcoding/thumbnails/captions/document conversion. Razorpay test mode and approved settlement. Vercel frontend, Supabase backend, Cloudflare delivery, LiveKit realtime. Environment-specific configuration. Do not introduce Next.js, Prisma or SQLite without explicit approval.
+
+## 31. Database architecture
+
+Normalized logical entities (reuse rather than duplicate): - Identity: profiles, roles, user_roles, creator_profiles, institutes, institute_members, faculty_profiles, verification_requests. - Taxonomy: exams, subjects, topics, exam_subjects, languages. - Content: briefings, videos, video_assets, follows, saved_items, public_questions, public_answers, reports. - Live: study_rooms, live_sessions, live_participants, session_permissions, classroom_events, recordings, attendance_records, whiteboard_documents. - Teaching: hourly_sessions, group_discussions, bookings, capacity_reservations, session_feedback. - Academies: courses, course_modules, course_lessons, course_faculty, batches, enrolments, assessments, assessment_questions, assessment_attempts, assessment_results. - Preparation: roadmaps, roadmap_tasks, timetables, timetable_tasks, preparation_targets, preparation_milestones, calendar_entries, study_timer_sessions, study_timer_events. - Documents: user_documents, document_folders, document_reading_progress, document_annotations, document_bookmarks, document_notes, document_access_permissions, resources, resource_purchases. - Jobs: recruitment_notifications, recruitment_updates, saved_jobs. - Finance: payment_orders, payments, payment_webhook_events, payment_refunds, payment_transfers, provider_payment_accounts, provider_settlements, platform_commissions, financial_ledger_entries, transaction_disputes. - System: notifications, notification_preferences, audit_logs, feature_flags. Use PK/FK, unique/check constraints, indexes, ownership RLS, transactions, timestamps, audit records. Consistent timestamps displayed in selected timezone. Money in integer minor units.
+
+## 32. Security and privacy
+
+RLS, backend authorization, validation, rate limits, sessions, file type/size validation, malware scanning strategy, signed access, secure live tokens, webhook verification/idempotency, reporting, blocking, moderation, consent, privacy, audits, export/deletion. Never expose service-role keys, gateway/live/storage secrets, private docs/notes or restricted recordings. Never store card details. Browser cannot guarantee prevention of screenshots/recording.
+
+## 33. Performance and scalability
+
+Route splitting, lazy loading, efficient queries, indexes, pagination, optimized images, adaptive video, lazy PDFs, reconnection, background processing, error monitoring, structured logs, backups/recovery. Avoid loading all dashboard modules simultaneously. Configurable upload/recording/stream limits. Document infrastructure costs before unrestricted streaming.
+
+## 34. Application states
+
+Loading, empty, success, validation/network errors, permission denied, offline/disconnected where applicable, retry, destructive confirmation. Clear messages, no fictional success.
+
+## 35. Development phases
+
+1.  Foundation: repository inspection, structure, approved logo/animation, design system, authentication, roles, navigation, student home, Creator Space, academy account foundation.
+2.  Preparation: calendar, roadmaps, timetables, targets, timer, library, PDF workspace.
+3.  Community: briefings, profiles, follows, Q&A, resource discovery, jobs, search foundation.
+4.  Live: Study Rooms, unified classroom, AV, screen sharing, whiteboard, presentations, permissions, attendance, recording.
+5.  Teaching: Hourly Learning, scheduling, capacity, academy courses/faculty/enrolments, assessments, discussions.
+6.  Monetization: Razorpay test, paid bookings/courses/resources, refunds, onboarding, settlements.
+7.  Production: moderation, verification, financial admin, security, performance, accessibility, E2E tests, deployment docs. Complete and test each phase. Current authorization is Phase 1 ONLY; stop for visual review and explicit approval before Phase 2. Future module navigation may be clearly labeled unavailable, not falsely functional.
+
+## 36. Testing requirements
+
+Unit, integration and E2E: auth, roles, private calendar, profiles, uploads, search, timer pause/resume/refresh/duplicates/date assignment, PDF progress/annotations/privacy, live authorization/permissions, faculty assignment, attendance, concurrent booking capacity, payment verification/duplicate webhooks/invalid signature/wrong amount/failure/expiry, refunds/partial refunds, settlement failure, unauthorized paid access, desktop/mobile. Rendering alone is not completion.
+
+## 37. Deliverables
+
+Source, README, .env.example (no secrets), migrations, seed data, architecture/feature/API/testing/deployment/security/integration docs. Clearly fictional development seeds only; no fictional production creators/institutes/jobs. DEVELOPMENT_STATUS.md: complete/in-progress/remaining, dependencies, credentials, limitations, tests and next task. Preserve this specification. Report actual test results and blockers.
+
+## 38. Final implementation rules
+
+Preparation-first, desktop-first, no vanity dashboard or Instagram clone. Study Rooms distinct from interactive classrooms; one shared classroom for creator/faculty. Calendar integrates genuine preparation, timer persists, PDF is real workspace, Q&A public/searchable, global search comprehensive, payments server-verified, no compulsory coins, protect private/financial data, no copied branding, no silent removal of requirements or fake functionality. Modular implementation, not monolithic. Start Phase 1 architecture and implementation only; verify local launch and await approval. External credentials and production approvals are not assumed. Do not commit secrets or push without approval.
