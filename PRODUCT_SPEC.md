@@ -1,4 +1,13 @@
-# CROW --- PRODUCT_SPEC.md --- V5.0 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.1 consolidated implementation specification
+
+### Change history
+
+- V5.0 — Consolidated 38-section baseline.
+- V5.1 — 15 December 2026. Phase 1A revises §§7–10 and 35. Home leads with Daily Briefings. My Preparation owns personal study management. Creator Space retains preparation first and same-account activation. All later phase requirements remain in force.
+
+### Phase 1B decisions pending
+
+Resolve anonymous access to creator and academy profiles, account deletion confirmation, retention, suspension and final purge, and trusted backend authorization for verification, membership and public data fields. Review RLS before enabling public preparation sharing. Phase 1A interface restrictions do not secure the database.
 
 ## 1. Project objective
 
@@ -26,17 +35,23 @@ Supabase Auth: email registration, verification, login, password reset, sessions
 
 ## 7. Global navigation
 
-Persistent collapsible desktop sidebar: Home, Daily Briefings, Study Rooms, Hourly Learning, CROW Academies, Public Interaction Box, Roadmaps, Resources, Job Information, My Preparation, My Library, Creator Space when applicable. Top bar: mascot, global search, notifications, create menu, theme and account. Avoid duplicated navigation.
+Persistent collapsible desktop sidebar: Home, Daily Briefings, Study Rooms, Hourly Learning, CROW Academies, Public Interaction Box, Roadmaps, Resources, Job Information, My Preparation, My Library, Creator Space (show same-account activation to non-creators). Top bar: mascot, global search, notifications, create menu, theme and account. Avoid duplicated navigation.
 
 ## 8. Student home and discovery
 
-Today's preparation, continue studying, upcoming targets, briefings, active Study Rooms, upcoming Hourly Learning, academies, public questions, roadmaps, resources, recruitment updates. Personalize by exams, subjects, interests and preparation; allow exploration beyond chosen categories. No engagement-first ranking.
+Home leads with a shared discovery feed of approximately two-minute Daily Briefings from creators across the community, including creators the learner does not follow. Support exam, subject, topic and language discovery. Show creator identity, educational context, exam relevance, publication date and duration. Personalize by exams, subjects, interests and preparation while allowing cross-exam exploration. No engagement-first ranking. Secondary discovery includes active Study Rooms, upcoming Hourly Learning, academies, public questions, roadmaps, resources and recruitment updates.
+
+My Preparation owns today's tasks, continuing study, targets, study duration, records and personal management. Exclude personal productivity panels from Home. Use Indian calendar dates for development while retaining support for future timezone selection.
 
 ## 9. Daily Briefings
+
+Phase 1A provides a clearly labelled fictional development preview on Home. Watch, follow, save and share must indicate unavailability until implemented. Actual uploads, storage, playback and publishing remain Phase 3.
 
 Approximately two-minute daily creator videos: topics completed, subjects, PYQs, progress, tomorrow's plan, discoveries, short explanations, strategies and mistakes. Publishing inputs: video, title, description, exam, subject, topic, preparation date, optional linked calendar entry, captions/transcript, visibility, thumbnail. Upload progress, processing, preview, publish. Desktop discovery player with creator, context, tags, related briefings, date, save/follow/share/report/profile. Searchable and date-linked; circulate relevant briefings across learner discovery, not Instagram-style reels or vanity metrics.
 
 ## 10. Creator Space
+
+Only activated creators access the workspace and analytics. Lead with the creator’s own planned study and preparation, followed by knowledge sharing.
 
 Preparation-first dashboard: identity, current preparation mode, today's subjects/topics/tasks, completed/pending, recorded duration, notes, timetable, independent timer, calendar preview/history/targets. Create & Share: briefing, Study Room, Hourly Learning, resource, roadmap/timetable, group discussion. My Content: briefings, streams, teaching sessions, resources, roadmaps, drafts. Upcoming teaching, discussions, milestones and exams. Public mode selectively shares preparation; private mode teaches without exposing personal progress. Separate analytics for followers, content performance, bookings, earnings, attendance, sales and settlements; never dominate dashboard.
 
@@ -138,7 +153,7 @@ Loading, empty, success, validation/network errors, permission denied, offline/d
 
 ## 35. Development phases
 
-1.  Foundation: repository inspection, structure, approved logo/animation, design system, authentication, roles, navigation, student home, Creator Space, academy account foundation.
+1.  Foundation: repository inspection, structure, approved logo/animation, design system, authentication, roles, navigation, student home, Creator Space, academy account foundation. Phase 1A covers discovery previews and interface alignment only. Stop for visual approval before Phase 1B backend and security work.
 2.  Preparation: calendar, roadmaps, timetables, targets, timer, library, PDF workspace.
 3.  Community: briefings, profiles, follows, Q&A, resource discovery, jobs, search foundation.
 4.  Live: Study Rooms, unified classroom, AV, screen sharing, whiteboard, presentations, permissions, attendance, recording.

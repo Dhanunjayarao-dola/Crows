@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useStudyDate } from '../../lib/studyDate';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Circle, Plus, Target } from 'lucide-react';
 import {
@@ -17,7 +18,10 @@ import {
 import { Alert, Badge, Button, Card, EmptyState, Input, Select, Textarea } from '../../components/ui/Primitives';
 
 export function MyPreparationPage() {
-  const { user, hasRole } = useAuth();
+  const { user, hasRole, backendStatus } = useAuth();
+  const today = useStudyDate();
+  const [allDates, setAllDates] = useState(false);
+  const canPreviewSharing = hasRole('individual_creator') && !backendStatus.isLiveBackend;
   const [searchParams] = useSearchParams();
 
   const [tasks, setTasks] = useState([]);
@@ -67,8 +71,10 @@ export function MyPreparationPage() {
         subjectSlug,
         plannedMinutes,
         notes,
-        isPublic: hasRole('individual_creator') ? isPublic : false,
+        isPublic: canPreviewSharing && isPublic,
       });
+      setAllDates(false);
+      setIsPublic(false);
       setTasks((prev) => [created, ...prev]);
       setTitle('');
       setNotes('');
@@ -111,8 +117,10 @@ export function MyPreparationPage() {
     );
   }
 
-  const totalPlanned = tasks.reduce((acc, t) => acc + (t.plannedMinutes || 0), 0);
-  const totalRecorded = tasks.reduce((acc, t) => acc + (t.recordedMinutes || 0), 0);
+  const daily = tasks.filter(task => task.taskDate === today);
+  const visibleTasks = allDates ? [...tasks].sort((a, b) => b.taskDate.localeCompare(a.taskDate)) : daily;
+  const totalPlanned = daily.reduce((acc, t) => acc + (t.plannedMinutes || 0), 0);
+  const totalRecorded = daily.reduce((acc, t) => acc + (t.recordedMinutes || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -120,11 +128,11 @@ export function MyPreparationPage() {
         <div>
           <h1 className="text-2xl font-bold text-[var(--crow-text-primary)]">My Preparation</h1>
           <p className="mt-1 text-sm text-[var(--crow-text-secondary)]">
-            Daily task planning, study notes, and exam milestones. Persistent Floating Study Timer & Calendar arrive in Phase 2.
+            Today · {today} IST · Study notes and exam milestones
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge tone="accent">Recorded: {totalRecorded} min</Badge>
+          <Badge tone="accent">Today recorded: {totalRecorded} min</Badge>
           <Badge>Planned: {totalPlanned} min</Badge>
         </div>
       </div>
@@ -182,18 +190,18 @@ export function MyPreparationPage() {
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                {hasRole('individual_creator') ? (
+                {canPreviewSharing ? (
                   <label className="inline-flex items-center gap-2 text-xs text-[var(--crow-text-secondary)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isPublic}
                       onChange={(e) => setIsPublic(e.target.checked)}
                     />
-                    Allow sharing on Creator Public Profile (when Creator Mode is Public)
+                    Allow sharing in the local creator preview when public
                   </label>
                 ) : (
                   <span className="text-xs text-[var(--crow-text-muted)]">
-                    Student tasks are private to your account.
+                    {hasRole('individual_creator') ? 'New tasks are private. Sharing is paused for privacy review.' : 'Student tasks are private to your account.'}
                   </span>
                 )}
                 <Button type="submit" size="sm">
@@ -205,19 +213,22 @@ export function MyPreparationPage() {
           </Card>
 
           <Card className="space-y-3">
-            <h2 className="text-base font-semibold text-[var(--crow-text-primary)]">
-              Active Study Tasks
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold">{allDates ? 'All study records' : 'Today’s study tasks'}</h2>
+              <Button size="sm" variant="secondary" onClick={() => setAllDates(!allDates)}>
+                {allDates ? 'Show today' : 'All dates'}
+              </Button>
+            </div>
             {loading ? (
               <p className="text-xs text-[var(--crow-text-muted)]">Loading tasks...</p>
-            ) : tasks.length === 0 ? (
+            ) : visibleTasks.length === 0 ? (
               <EmptyState
-                title="No tasks added yet"
+                title={allDates ? 'No tasks added yet' : 'No tasks for today'}
                 description="Use the form above to plan today’s subjects and topics."
               />
             ) : (
               <div className="space-y-2.5">
-                {tasks.map((task) => (
+                {visibleTasks.map((task) => (
                   <div
                     key={task.id}
                     className="rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] p-3.5 space-y-2"
@@ -247,7 +258,7 @@ export function MyPreparationPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        {task.isPublic && <Badge tone="accent">Shareable</Badge>}
+                        {canPreviewSharing && task.isPublic && <Badge tone="accent">Marked for sharing</Badge>}
                         <Badge tone={task.status === 'completed' ? 'success' : 'neutral'}>
                           {task.status.replace('_', ' ')}
                         </Badge>

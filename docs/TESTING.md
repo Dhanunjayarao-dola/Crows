@@ -18,5 +18,12 @@
    - Institute onboarding creates `coaching_institute` + `institute_admin` membership, supports inviting `institute_faculty`, and enforces least-privilege faculty scoping.
 4. **Navigation, Student Home & Academy Foundation (`navigationAndHome.test.jsx`)**:
    - Collapsible sidebar renders all 12 destinations; future phases (Phase 2–6) are clearly labeled unavailable rather than falsely functional.
-   - Student Home personalizes by selected exams/subjects and allows exploring outside selected categories.
-   - Global search filters across seeded Phase 1 exams, subjects, creators, academies, and modules.
+   - Home opens on fictional Daily Briefings, supports cross-exam discovery, filters by exam, subject, language and topic, and excludes personal preparation.
+   - Catalog search assertions cover subjects and creators. Academy discovery navigation is checked separately.
+   - Verify Indian midnight rollover, prior records, manual logging, creator study totals, activation redirects, private profile display and the approved JPEG SHA-256.
+
+## Phase 1A visual review
+
+Run `npm.cmd run dev`. Open the printed local address in development mode. Select Meera Nair, inspect Home, My Preparation and Creator Space at 1440 × 900 and 390 × 844. Toggle themes, expand a topic and check All dates. Sign out, choose Aarav Kulkarni and open /creator and /creator/analytics to verify activation. Use Rohan Deshmukh for private mode.
+
+Vitest uses the local adapter. Passing these tests does not verify PostgreSQL policies, live authentication, account deletion, delivery of invitations or secure production configuration.

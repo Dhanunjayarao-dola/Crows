@@ -7,9 +7,17 @@ import {
   DEV_SEED_TARGETS,
   DEV_SEED_NOTIFICATIONS,
   buildSeedTasks,
-  getTodayIsoDate,
 } from '../data/devSeeds';
+import { studyDate as getTodayIsoDate } from './studyDate';
+import { DEV_BRIEFINGS } from '../data/devBriefings';
 import { EXAMS, SUBJECTS, LANGUAGES } from '../config/taxonomy';
+
+export function listBriefingPreviews() {
+  if (isSupabaseConfigured) return [];
+  return DEV_BRIEFINGS.map(item => ({
+    ...item, creator: DEV_SEED_CREATORS.find(c => c.displayHandle === item.handle),
+  }));
+}
 
 const DEV_DB_KEY = 'crow_dev_db_v1';
 const DEV_SESSION_KEY = 'crow_dev_session_v1';
@@ -577,20 +585,12 @@ export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
     const { data: creator } = await supabase
       .from('creator_profiles')
       .select('*, profiles(full_name)')
-      .or(`display_handle.eq.${handleOrUserId},user_id.eq.${handleOrUserId}`)
+      .eq(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(handleOrUserId)
+        ? 'user_id' : 'display_handle', handleOrUserId)
       .maybeSingle();
     if (!creator) return null;
     const isOwner = viewerUserId === creator.user_id;
-    let publicTasks = [];
-    if (isOwner || creator.preparation_mode === 'public') {
-      const query = supabase
-        .from('preparation_tasks')
-        .select('*')
-        .eq('user_id', creator.user_id)
-        .order('task_date', { ascending: false });
-      const { data: tasks } = isOwner ? await query : await query.eq('is_public', true);
-      publicTasks = tasks || [];
-    }
+    // Phase 1B must restrict public columns in the database before sharing resumes.
     return {
       creator: {
         userId: creator.user_id,
@@ -606,8 +606,8 @@ export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
         verificationStatus: creator.verification_status,
       },
       isOwner,
-      preparationVisible: isOwner || creator.preparation_mode === 'public',
-      tasks: publicTasks,
+      preparationVisible: false,
+      tasks: [],
     };
   }
 
@@ -631,7 +631,8 @@ export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
     creator,
     isOwner,
     preparationVisible,
-    tasks,
+    tasks: isOwner ? tasks : tasks.map(({ id, title, examSlug, subjectSlug, taskDate, status, isPublic }) =>
+      ({ id, title, examSlug, subjectSlug, taskDate, status, isPublic })),
   };
 }
 
@@ -726,12 +727,13 @@ export async function createPreparationTask(userId, task) {
         recorded_minutes: 0,
         status: 'pending',
         task_date: task.taskDate || getTodayIsoDate(),
-        is_public: Boolean(task.isPublic),
+        is_public: false,
       })
       .select()
       .single();
     if (error) throw new Error(error.message);
-    return data;
+    return { ...task, id: data.id, userId, taskDate: data.task_date, status: data.status,
+      recordedMinutes: data.recorded_minutes, plannedMinutes: data.planned_minutes, isPublic: false };
   }
 
   const db = loadDevDb();
@@ -801,7 +803,7 @@ export async function createPreparationTarget(userId, target) {
       .select()
       .single();
     if (error) throw new Error(error.message);
-    return data;
+    return { ...target, id: data.id, userId, targetDate: data.target_date, status: data.status };
   }
 
   const db = loadDevDb();

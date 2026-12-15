@@ -149,9 +149,11 @@ export function AppShell() {
             <CrowLogo size="sm" showWordmark />
           </Link>
 
-          <Badge tone={backendStatus.isLiveBackend ? 'success' : 'warning'} className="hidden sm:inline-flex">
-            {backendStatus.isLiveBackend ? 'Supabase Live' : 'Phase 1 · Dev Adapter'}
-          </Badge>
+          <span className="hidden lg:inline-flex whitespace-nowrap">
+            <Badge tone={backendStatus.isLiveBackend ? 'success' : 'warning'}>
+              {backendStatus.isLiveBackend ? 'Supabase Live' : 'Phase 1 · Dev Adapter'}
+            </Badge>
+          </span>
         </div>
 
         {/* Global Search (Phase 1 Catalog Scope) */}
@@ -521,6 +523,9 @@ export function AppShell() {
           }`}
         >
           <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
+            {!collapsed && !backendStatus.isLiveBackend && (
+              <div className="lg:hidden px-2 py-1 text-xs text-[var(--crow-warning)]">Local development · fictional data</div>
+            )}
             {NAVIGATION_ITEMS.map((item) => {
               const Icon = ICON_MAP[item.icon] || Home;
               const isCreatorItem = item.id === 'creator-space';

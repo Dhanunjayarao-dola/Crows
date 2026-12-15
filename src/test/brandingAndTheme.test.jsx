@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -18,6 +20,13 @@ function ThemeHarness() {
 }
 
 describe('Branding & Design System', () => {
+  it('preserves the exact approved JPEG bytes from 0588555', () => {
+    const file = readFileSync('public/branding/logoCROW.jpeg');
+    expect(createHash('sha256').update(file).digest('hex')).toBe(
+      '4a2917fb39e32defa943686daf8011e6fea73f19250292c779d5af0051c220e4'
+    );
+  });
+
   it('renders approved mascot JPEG without redesign and plays entrance once per session', () => {
     vi.useFakeTimers();
     render(

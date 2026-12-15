@@ -11,7 +11,7 @@ export const NAVIGATION_ITEMS = [
     icon: 'Home',
     phase: 1,
     available: true,
-    description: 'Personalized preparation overview and calm ecosystem discovery.',
+    description: 'Daily Briefings and educational discovery across exams.',
   },
   {
     id: 'my-preparation',

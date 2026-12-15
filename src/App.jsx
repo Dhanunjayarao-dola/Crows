@@ -44,6 +44,11 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+function CreatorRoute({ children }) {
+  const { hasRole } = useAuth();
+  return hasRole('individual_creator') ? children : <Navigate to="/creator/onboarding" replace />;
+}
+
 export function CrowRoutes() {
   const futureModules = NAVIGATION_ITEMS.filter((item) => !item.available);
 
@@ -67,9 +72,9 @@ export function CrowRoutes() {
         <Route path="/preparation" element={<MyPreparationPage />} />
 
         {/* Creator Space & Public Profiles */}
-        <Route path="/creator" element={<CreatorSpacePage />} />
+        <Route path="/creator" element={<CreatorRoute><CreatorSpacePage /></CreatorRoute>} />
         <Route path="/creator/onboarding" element={<CreatorOnboardingPage />} />
-        <Route path="/creator/analytics" element={<CreatorAnalyticsPage />} />
+        <Route path="/creator/analytics" element={<CreatorRoute><CreatorAnalyticsPage /></CreatorRoute>} />
         <Route path="/creators/:handle" element={<CreatorPublicProfilePage />} />
 
         {/* CROW Academies & Academy Account Foundation */}

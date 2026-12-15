@@ -1,12 +1,14 @@
 # CROW Development Status
 
-**Current Phase:** Phase 1 — Foundation (Implemented & Tested; Awaiting Visual Review & Approval)  
-**Last Updated:** 2026-12-13  
-**Specification Reference:** [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) (All 38 sections preserved intact)
+**Current phase** — Phase 1A implemented locally, awaiting visual approval.
+
+**Last updated** — 2026-12-15
+
+**Specification** — [V5.1](./PRODUCT_SPEC.md), based on revision `0588555`.
 
 ---
 
-## 1. Completed (Phase 1 — Foundation)
+## 1. Foundation and Phase 1A
 - **Repository & Environment Setup:**
   - Inspected `https://github.com/Dhanunjayarao-dola/Crows` (`main` at `d055238`) and initialized local workspace without deleting or overwriting existing files.
   - Verified Node.js `v26.15.0`, npm `11.21.3`, and Git `2.56.1.windows.2`.
@@ -24,11 +26,14 @@
 - **Navigation, Student Home & Creator Space:**
   - Persistent collapsible desktop sidebar (`AppShell`) with all 12 destinations; Phase 2–5 modules are clearly labeled unavailable with honest `FuturePhasePage` previews.
   - Top bar with mascot, Phase 1 catalog search, Create menu, Notifications popover, Theme toggle, and Account menu.
-  - `StudentHomePage` (personalized by target exams/subjects/languages + cross-exam exploration toggle, Today's Preparation tasks, Upcoming Targets, seeded Creators & Academies).
-  - `MyPreparationPage` (add/update tasks, manual duration logging, upcoming targets).
-  - `CreatorSpacePage` (preparation-first layout, Public/Private mode toggle, separate `CreatorAnalyticsPage`) and `CreatorPublicProfilePage` (enforcing Private Mode data hiding).
+  - Home opens on six fictional Daily Briefings with teaching diagrams, concept notes, creator links and exam, subject, topic and language filters. Playback, publishing and social actions remain unavailable until Phase 3.
+  - My Preparation retains tasks, notes, manual duration, targets and All dates. Daily totals use Asia/Kolkata. Existing dates are preserved.
+  - Creator Space leads with daily study and upcoming targets. Sharing, My Content and upcoming teaching have secondary phase previews. Analytics remain separate. Non-creators reach same-account activation.
+  - The local adapter simulates public/private presentation. Supabase public task retrieval and new public shares are paused in the interface. This does not change database access.
 
-## 2. In Progress / Awaiting Approval
+## 2. Awaiting approval and outstanding work
+
+The authentication and academy workflows above describe local coverage and partial integration. Live Supabase has not been tested. Phase 1B must resolve public field visibility, verification authority, academy membership policies and initial admin creation, role consistency, invitations, session recovery, account deletion, suspension, production fallback and audit coverage. See [API and auth](./docs/API_AND_AUTH.md).
 - **Phase 1 Visual Inspection:** Local dev server launched for user review.
 - **GitHub Push:** Held per instruction (`Do not proceed to Phase 2 or push changes to GitHub without my approval`).
 
@@ -46,8 +51,9 @@
 - **Future Integrations:** LiveKit, Cloudflare R2, PDF.js, and Razorpay are not active in Phase 1.
 
 ## 5. Verification & Test Results
-- `npm.cmd test` (`vitest run`): **4 test files passed, 12/12 tests passed** (`brandingAndTheme.test.jsx`, `authAndOnboarding.test.jsx`, `rbacAndPrivacy.test.jsx`, `navigationAndHome.test.jsx`).
-- `npm.cmd run build` (`vite build`): **Succeeded** (`dist/` built in 8.75s, 0 errors).
+- `npm.cmd test` passed 21/21 tests across four files in 9.62 seconds using the local adapter.
+- `npm.cmd run build` succeeded in 8.17 seconds. The main JavaScript chunk was 693.34 kB, 191.43 kB gzipped. Vite warned about the 500 kB threshold.
+- Browser review covered Home, My Preparation and Creator Space in 1440 × 900 and 390 × 844 frames. Checked light and dark themes, corrected mobile header overlap and creator task clipping. The mascot matches the Git blob at `0588555`.
 
 ## 6. Next Task
-- Await user visual review of the running Phase 1 application and explicit approval to proceed to **Phase 2 (Preparation)**.
+- Stop for Phase 1A visual review. Phase 1B and Phase 2 require separate authorization.

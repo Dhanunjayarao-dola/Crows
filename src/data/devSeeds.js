@@ -182,9 +182,6 @@ export const DEV_SEED_INSTITUTE_MEMBERS = [
   },
 ];
 
-export function getTodayIsoDate() {
-  return new Date().toISOString().slice(0, 10);
-}
 
 export function buildSeedTasks(todayStr) {
   return [

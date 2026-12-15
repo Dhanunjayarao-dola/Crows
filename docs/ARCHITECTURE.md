@@ -35,7 +35,7 @@ src/
     dataAdapter.js        # Unified Phase 1 data/auth/RBAC service (Supabase or Dev Adapter)
   pages/
     auth/                 # Login, Register, VerifyEmail, ResetPassword, Onboarding
-    home/                 # StudentHome (personalized + cross-exam discovery)
+    home/                 # Daily Briefings preview, teaching diagrams and discovery filters
     preparation/          # MyPreparation (today's tasks, targets, notes)
     creator/              # CreatorSpace, CreatorOnboarding, CreatorAnalytics (separate)
     academies/            # AcademiesDiscovery, AcademyPublicProfile, AcademyOnboarding, AcademyDashboard
@@ -46,5 +46,13 @@ src/
 ## 3. Core Architectural Rules
 1. **Extensible Taxonomy:** Exams, subjects, and languages are stored as normalized records (`exams`, `subjects`, `exam_subjects`, `languages`) rather than hardcoded conditionals in components.
 2. **Same-Account Role Evolution:** A `student` activates `individual_creator` on the same `profiles` record via `user_roles` and `creator_profiles`, never a separate account.
-3. **Privacy-First Preparation:** Creator preparation mode (`public` vs `private`) is enforced at the database RLS layer (`preparation_tasks_select_privacy`) and replicated in the local dev adapter.
+3. **Preparation privacy.** The development adapter filters sample tasks and omits private notes from external previews. Supabase public task reads are paused in the UI pending Phase 1B. The current row policy does not isolate private columns.
 4. **Honest Adapter Boundaries:** When `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are absent, the app runs explicitly in **Local Development Mode** (persisted in `localStorage`) with clear status indicators and never claims live remote persistence, OAuth, or payments.
+
+## Phase 1A data flow
+
+Home calls `listBriefingPreviews()` for six fictional examples from `src/data/devBriefings.js` bound to sample creator handles. Supabase mode returns an empty collection. No personal preparation data enters the feed. The separate Phase 3 route remains unavailable.
+
+My Preparation and Creator Space use `src/lib/studyDate.js` with Asia/Kolkata for date-only keys. Both derive daily summaries from matching records. All dates retains existing records without rewriting stored dates. The UI refreshes its study day on focus and every ten seconds.
+
+The CreatorRoute guard directs non-creators to activation for both the workspace and analytics. This guard governs presentation only. See API_AND_AUTH.md for outstanding database work.

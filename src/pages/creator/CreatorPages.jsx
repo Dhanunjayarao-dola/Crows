@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useStudyDate } from '../../lib/studyDate';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   BarChart3,
@@ -38,7 +39,7 @@ import {
 } from '../../components/ui/Primitives';
 
 export function CreatorOnboardingPage() {
-  const { user, refreshSession, hasRole } = useAuth();
+  const { user, refreshSession, hasRole, backendStatus } = useAuth();
   const navigate = useNavigate();
 
   const [displayHandle, setDisplayHandle] = useState('');
@@ -256,6 +257,7 @@ export function CreatorOnboardingPage() {
 
             <button
               type="button"
+              disabled={backendStatus.isLiveBackend}
               onClick={() => setPreparationMode('public')}
               aria-pressed={preparationMode === 'public'}
               className={`rounded-md border p-3.5 text-left cursor-pointer ${
@@ -269,7 +271,7 @@ export function CreatorOnboardingPage() {
                 Public Mode
               </div>
               <p className="mt-1 text-[11px] text-[var(--crow-text-secondary)]">
-                Selectively share tasks marked public on your Creator Profile while keeping private notes hidden.
+                {backendStatus.isLiveBackend ? 'Sharing is paused pending database privacy review.' : 'Preview selected tasks on your local creator profile.'}
               </p>
             </button>
           </div>
@@ -297,7 +299,8 @@ export function CreatorOnboardingPage() {
 }
 
 export function CreatorSpacePage() {
-  const { user, hasRole } = useAuth();
+  const { user, hasRole, backendStatus } = useAuth();
+  const today = useStudyDate();
   const navigate = useNavigate();
 
   const [creator, setCreator] = useState(null);
@@ -355,9 +358,12 @@ export function CreatorSpacePage() {
     }
   }
 
-  const completedTasks = prepData.tasks.filter((t) => t.status === 'completed');
-  const pendingTasks = prepData.tasks.filter((t) => t.status !== 'completed');
-  const recordedMinutes = prepData.tasks.reduce((sum, t) => sum + (t.recordedMinutes || 0), 0);
+  const daily = prepData.tasks.filter(t => t.taskDate === today);
+  const upcoming = prepData.targets.filter(t => t.targetDate >= today && t.status === 'active')
+    .sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+  const completedTasks = daily.filter((t) => t.status === 'completed');
+  const pendingTasks = daily.filter((t) => t.status !== 'completed');
+  const recordedMinutes = daily.reduce((sum, t) => sum + (t.recordedMinutes || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -372,7 +378,7 @@ export function CreatorSpacePage() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-[var(--crow-text-secondary)]">
-            Preparation-first creator workspace. Your personal study sits at the center—not business analytics.
+            <Link to="/creator/onboarding" className="underline">Edit bio and expertise</Link>
           </p>
         </div>
 
@@ -385,6 +391,7 @@ export function CreatorSpacePage() {
             <button
               type="button"
               disabled={modeSaving}
+                aria-pressed={creator.preparationMode === 'private'}
               onClick={() => handleModeSwitch('private')}
               className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium cursor-pointer ${
                 creator.preparationMode === 'private'
@@ -397,7 +404,8 @@ export function CreatorSpacePage() {
             </button>
             <button
               type="button"
-              disabled={modeSaving}
+              disabled={modeSaving || backendStatus.isLiveBackend}
+                aria-pressed={creator.preparationMode === 'public'}
               onClick={() => handleModeSwitch('public')}
               className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium cursor-pointer ${
                 creator.preparationMode === 'public'
@@ -418,30 +426,25 @@ export function CreatorSpacePage() {
           <Link to="/creator/analytics">
             <Button variant="ghost" size="sm">
               <BarChart3 className="h-3.5 w-3.5" />
-              Separate Analytics
+              Analytics
             </Button>
           </Link>
         </div>
       </div>
 
-      <Alert
-        tone={creator.preparationMode === 'private' ? 'info' : 'success'}
-        title={
-          creator.preparationMode === 'private'
-            ? 'Private Preparation Mode Active'
-            : 'Public Preparation Mode Active'
-        }
-      >
-        {creator.preparationMode === 'private'
-          ? 'Your personal tasks, study durations, and notes are hidden from all external viewers by backend privacy policy.'
-          : 'Only tasks you explicitly mark as shareable are visible on your public profile; private notes stay protected.'}
-      </Alert>
+      <p className="text-sm text-[var(--crow-text-secondary)]">
+        {backendStatus.isLiveBackend
+          ? 'Public task previews are paused pending database privacy review. Use Private Mode to restrict existing shares.'
+          : creator.preparationMode === 'private'
+            ? 'Private mode · Your study log is hidden from other sample accounts.'
+            : 'Local preview · Only tasks marked for sharing appear on your profile.'}
+      </p>
 
       {/* Primary Creator Workspace Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Today's Preparation */}
-        <Card className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
+        <Card className="min-w-0 lg:col-span-7 space-y-4">
+          <div className="flex flex-wrap gap-2 items-center justify-between">
             <h2 className="text-base font-semibold text-[var(--crow-text-primary)]">
               Today’s Preparation
             </h2>
@@ -453,41 +456,27 @@ export function CreatorSpacePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-xs">
-            <div className="rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] p-3">
-              <p className="text-[var(--crow-text-muted)]">Completed</p>
-              <p className="mt-1 text-base font-semibold text-[var(--crow-success)]">
-                {completedTasks.length} tasks
-              </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--crow-text-secondary)]">
+              <span>{completedTasks.length} completed</span>
+              <span>{pendingTasks.length} pending</span>
+              <strong className="text-[var(--crow-accent-lavender)]">{recordedMinutes} min recorded</strong>
+              <span>{daily.reduce((sum, task) => sum + task.plannedMinutes, 0)} min planned</span>
             </div>
-            <div className="rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] p-3">
-              <p className="text-[var(--crow-text-muted)]">Pending</p>
-              <p className="mt-1 text-base font-semibold text-[var(--crow-text-primary)]">
-                {pendingTasks.length} tasks
-              </p>
-            </div>
-            <div className="rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] p-3">
-              <p className="text-[var(--crow-text-muted)]">Recorded Duration</p>
-              <p className="mt-1 text-base font-semibold text-[var(--crow-accent-lavender)]">
-                {recordedMinutes} min
-              </p>
-            </div>
-          </div>
 
           <div className="space-y-2">
-            {prepData.tasks.length === 0 ? (
+            {daily.length === 0 ? (
               <EmptyState
                 title="No tasks logged today"
                 description="Add today’s topics in My Preparation to organize your study session."
               />
             ) : (
-              prepData.tasks.map((task) => (
+              daily.map((task) => (
                 <div
                   key={task.id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] px-3 py-2 text-xs"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] px-3 py-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-[var(--crow-text-primary)] truncate">
+                    <p className="font-medium text-[var(--crow-text-primary)] break-words">
                       {task.title}
                     </p>
                     <p className="text-[11px] text-[var(--crow-text-muted)]">
@@ -496,11 +485,10 @@ export function CreatorSpacePage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Badge tone={task.isPublic && creator.preparationMode === 'public' ? 'accent' : 'neutral'}>
-                      {task.isPublic && creator.preparationMode === 'public' ? 'Public' : 'Private'}
-                    </Badge>
+                    <Badge>{task.isPublic && creator.preparationMode === 'public'
+                      ? (backendStatus.isLiveBackend ? 'Marked for sharing' : 'Public preview') : 'Private'}</Badge>
                     <Badge tone={task.status === 'completed' ? 'success' : 'neutral'}>
-                      {task.status}
+                      {task.status.replace('_', ' ')}
                     </Badge>
                   </div>
                 </div>
@@ -510,9 +498,9 @@ export function CreatorSpacePage() {
         </Card>
 
         {/* Right Column: Calendar Preview + Create & Share */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="min-w-0 lg:col-span-5 space-y-5">
           <Card className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-2 items-center justify-between">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[var(--crow-accent-lavender)]" />
                 <h2 className="text-base font-semibold text-[var(--crow-text-primary)]">
@@ -522,10 +510,10 @@ export function CreatorSpacePage() {
               <Badge>Full Calendar: Phase 2</Badge>
             </div>
             <p className="text-xs text-[var(--crow-text-secondary)]">
-              Today ({new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}):{' '}
-              {prepData.targets.length} active upcoming milestone(s).
+              {today} IST · {upcoming.length} upcoming targets
             </p>
-            {prepData.targets.slice(0, 3).map((tg) => (
+            <Link className="text-sm text-[var(--crow-accent-lavender)]" to="/preparation">Manage preparation targets</Link>
+            {upcoming.slice(0, 3).map((tg) => (
               <div
                 key={tg.id}
                 className="rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] px-3 py-2 text-xs"
@@ -535,39 +523,33 @@ export function CreatorSpacePage() {
               </div>
             ))}
           </Card>
-
-          <Card className="space-y-3">
-            <h2 className="text-base font-semibold text-[var(--crow-text-primary)]">
-              Create & Share
-            </h2>
-            <div className="space-y-2 text-xs">
-              <Link
-                to="/creator/onboarding"
-                className="flex items-center justify-between rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] px-3 py-2 hover:border-[var(--crow-accent)]"
-              >
-                <span>Edit Creator Bio & Expertise</span>
-                <Badge tone="accent">Active</Badge>
-              </Link>
-              <div className="flex items-center justify-between rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)]/50 px-3 py-2 text-[var(--crow-text-muted)]">
-                <span>Publish Roadmap / Timetable</span>
-                <span>Phase 2</span>
-              </div>
-              <div className="flex items-center justify-between rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)]/50 px-3 py-2 text-[var(--crow-text-muted)]">
-                <span>Publish Daily Briefing (~2m video)</span>
-                <span>Phase 3</span>
-              </div>
-              <div className="flex items-center justify-between rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)]/50 px-3 py-2 text-[var(--crow-text-muted)]">
-                <span>Start One-Way Study Room</span>
-                <span>Phase 4</span>
-              </div>
-              <div className="flex items-center justify-between rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)]/50 px-3 py-2 text-[var(--crow-text-muted)]">
-                <span>Create Hourly Learning Session</span>
-                <span>Phase 5</span>
-              </div>
-            </div>
-          </Card>
         </div>
       </div>
+
+      <section className="border-t border-[var(--crow-border)] pt-5">
+        <h2 className="font-semibold">Create & Share</h2>
+        <p className="text-xs text-[var(--crow-text-secondary)] mt-1">Publishing and hosting become available in the phases below.</p>
+        <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3 my-4">
+          {[
+            ['Daily Briefing', 3], ['Study Room', 4], ['Hourly Learning', 5],
+            ['Educational resource', 3], ['Roadmap or timetable', 2], ['Group discussion', 5],
+          ].map(([name, phase]) => (
+            <li key={name} className="flex justify-between items-center py-2 text-sm">
+              {name}<Badge>Phase {phase}</Badge>
+            </li>
+          ))}
+        </ul>
+        <div className="grid sm:grid-cols-2 gap-4 text-sm">
+          <details>
+            <summary className="cursor-pointer font-semibold">My Content</summary>
+            <p className="mt-2">Roadmaps arrive in Phase 2. Briefings, resources and drafts follow in Phase 3.</p>
+          </details>
+          <details>
+            <summary className="cursor-pointer font-semibold">Upcoming teaching</summary>
+            <p className="mt-2">Scheduled lessons and group discussions arrive in Phase 5.</p>
+          </details>
+        </div>
+      </section>
     </div>
   );
 }
@@ -615,7 +597,7 @@ export function CreatorAnalyticsPage() {
 
 export function CreatorPublicProfilePage() {
   const { handle } = useParams();
-  const { user } = useAuth();
+  const { user, backendStatus } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -714,12 +696,11 @@ export function CreatorPublicProfilePage() {
           </Badge>
         </div>
 
-        {!preparationVisible ? (
+        {backendStatus.isLiveBackend ? (
+          <p>Preparation sharing is paused pending privacy review.</p>
+        ) : creator.preparationMode === 'private' || !preparationVisible ? (
           <Alert tone="info" title="Private Preparation Mode">
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="h-3.5 w-3.5" />
-              This creator teaches in Private Mode. Their personal preparation tasks, durations, and notes are protected and not publicly visible.
-            </span>
+            <Lock className="h-3.5 w-3.5" /> No preparation records are shown here.
           </Alert>
         ) : tasks.length === 0 ? (
           <EmptyState
@@ -728,7 +709,7 @@ export function CreatorPublicProfilePage() {
           />
         ) : (
           <div className="space-y-2">
-            {tasks.map((t) => (
+            {tasks.filter(t => t.isPublic).map((t) => (
               <div
                 key={t.id}
                 className="flex items-center justify-between rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] px-3.5 py-2.5 text-xs"

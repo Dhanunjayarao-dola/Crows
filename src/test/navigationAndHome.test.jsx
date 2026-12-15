@@ -6,7 +6,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '../context/ThemeContext';
 import { AuthProvider } from '../context/AuthContext';
 import { CrowRoutes } from '../App';
-import { loginAsDevSample, searchPhase1Catalog } from '../lib/dataAdapter';
+import { createPreparationTask, loginAsDevSample, searchPhase1Catalog } from '../lib/dataAdapter';
+import { studyDate } from '../lib/studyDate';
 
 function renderAppAt(initialPath = '/') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -28,13 +29,11 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     await loginAsDevSample('dev-user-student-1');
     renderAppAt('/');
 
-    await waitFor(() => {
-      expect(screen.getByText(/Aarav Kulkarni.*Preparation Workspace/i)).toBeInTheDocument();
-    });
+    await screen.findByRole('heading', { level: 1, name: 'Daily Briefings' });
 
     const sidebar = within(screen.getByRole('complementary', { name: /Primary sidebar navigation/i }));
 
-    // Core Phase 1 navigation destinations
+    expect(sidebar.getAllByRole('link')).toHaveLength(12);
     expect(sidebar.getByRole('link', { name: /^Home$/i })).toBeInTheDocument();
     expect(sidebar.getByRole('link', { name: /^My Preparation$/i })).toBeInTheDocument();
     expect(sidebar.getByRole('link', { name: /^Creator Space$/i })).toBeInTheDocument();
@@ -51,16 +50,106 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     await loginAsDevSample('dev-user-student-1');
     renderAppAt('/');
 
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'RRB JE' })).toBeInTheDocument();
-    });
+    await user.click(await screen.findByRole('button', { name: 'My exams' }));
+    const feed = () => screen.getAllByRole('article').map(a => a.textContent).join(' ');
+    expect(feed()).toContain('RRB JE');
+    expect(feed()).not.toContain('UPSC CSE');
+    await user.click(screen.getByRole('button', { name: /Explore outside my exams/i }));
+    expect(feed()).toContain('UPSC CSE');
+    expect(screen.getByRole('option', { name: 'Banking (IBPS / SBI)' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Examination'), 'banking');
+    expect(screen.getByText(/No previews match/)).toBeInTheDocument();
+    await user.click(screen.getByText('Clear filters'));
+    expect(feed()).toContain('RRB JE');
+  });
 
-    // UPSC CSE is outside student-1's target exams initially
-    expect(screen.queryByRole('heading', { name: 'UPSC CSE' })).not.toBeInTheDocument();
+  it('leads with fictional teaching previews and excludes personal records', async () => {
+    const user = userEvent.setup();
+    await loginAsDevSample('dev-user-student-1');
+    renderAppAt();
+    await screen.findByText('Fictional development previews');
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('heading', { level: 1 })).toHaveTextContent('Daily Briefings');
+    expect(main.queryByText(/Preparation Workspace|Today’s Preparation|Upcoming Targets|Manual log|Two-Port Networks — Z/)).toBeNull();
+    expect(main.getAllByRole('link', { name: 'Meera Nair' })[0]).toHaveAttribute('href', '/creators/meera-network-lab');
+    expect(main.getAllByRole('link', { name: 'Rohan Deshmukh' }).length).toBeGreaterThan(0);
+    await user.selectOptions(main.getByLabelText('Language'), 'hi');
+    expect(main.getAllByRole('article')).toHaveLength(1);
+    await user.selectOptions(main.getByLabelText('Subject'), 'network-theory');
+    expect(main.queryByRole('article')).toBeNull();
+    await user.selectOptions(main.getByLabelText('Language'), 'en');
+    await user.type(main.getByLabelText('Search topics'), 'parallel');
+    expect(main.getAllByRole('article')).toHaveLength(1);
+    expect(main.getByRole('heading', { name: /Two paths/ })).toBeVisible();
+    for (const button of within(main.getByRole('article')).getAllByRole('button')) {
+      expect(button).toBeDisabled();
+    }
+  });
 
-    await user.click(screen.getByRole('button', { name: /Explore Outside My Exams/i }));
-    expect(screen.getByRole('heading', { name: 'UPSC CSE' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Banking (IBPS / SBI)' })).toBeInTheDocument();
+  it('rolls the study date at Indian midnight independent of the system timezone', () => {
+    expect(studyDate(new Date('2026-12-31T18:29:59.999Z'))).toBe('2026-12-31');
+    expect(studyDate(new Date('2026-12-31T18:30:00Z'))).toBe('2027-01-01');
+    expect(studyDate(new Date('2026-12-31T18:30:00Z'), 'UTC')).toBe('2026-12-31');
+  });
+
+  it('keeps prior records and manual logging accessible without inflating today', async () => {
+    const user = userEvent.setup();
+    const id = 'dev-user-student-1';
+    await loginAsDevSample(id);
+    await createPreparationTask(id, { title: 'Previous topic', taskDate: '2001-01-01', plannedMinutes: 999 });
+    renderAppAt('/preparation');
+    await screen.findByText(/Two-Port Networks — Z/);
+    expect(screen.getByText('Preparation Targets')).toBeVisible();
+    expect(screen.queryByText('Previous topic')).toBeNull();
+    const before = screen.getByText(/Today recorded/).textContent;
+    await user.click(screen.getByRole('button', { name: 'All dates' }));
+    expect(screen.getByText('Previous topic')).toBeVisible();
+    expect(screen.getByText(before)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Show today' }));
+    await user.click(screen.getAllByRole('button', { name: '+15m' })[0]);
+    await waitFor(() => expect(screen.queryByText(before)).toBeNull());
+    await user.type(screen.getByLabelText('Topic / Task Title'), 'Fresh topic');
+    await user.click(screen.getByRole('button', { name: 'Add Task' }));
+    expect(await screen.findByText('Fresh topic')).toBeVisible();
+  });
+
+  it('puts creator study before sharing and excludes prior activity', async () => {
+    const id = 'dev-user-creator-1';
+    await loginAsDevSample(id);
+    await createPreparationTask(id, { title: 'Old topic', taskDate: '2001-01-01', plannedMinutes: 999 });
+    renderAppAt('/creator');
+    const first = await screen.findByRole('heading', { name: 'Today’s Preparation' });
+    expect(screen.getAllByRole('heading', { level: 2 })[0]).toBe(first);
+    expect(screen.queryByText('Old topic')).toBeNull();
+    expect(screen.getByText('180 min planned')).toBeVisible();
+    expect(screen.getByText('150 min recorded')).toBeVisible();
+    expect(screen.getByText('Create & Share')).toBeVisible();
+    expect(screen.getByText('Group discussion')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Analytics' })).toHaveAttribute('href', '/creator/analytics');
+  });
+
+  it.each(['/creator', '/creator/analytics'])('sends students at %s to activation', async path => {
+    await loginAsDevSample('dev-user-student-1');
+    renderAppAt(path);
+    await screen.findByRole('heading', { name: 'Become an Individual Creator on CROW' });
+    expect(screen.queryByText('Create & Share')).toBeNull();
+    expect(screen.queryByText(/Creator Analytics/)).toBeNull();
+  });
+
+  it('does not present a private creator’s records as shared, even to the owner', async () => {
+    await loginAsDevSample('dev-user-creator-2');
+    renderAppAt('/creators/rohan-polity-desk');
+    await screen.findByText('Private Preparation Mode');
+    expect(screen.queryByText(/Private Prelims revision/)).toBeNull();
+  });
+
+  it('preserves academy discovery navigation', async () => {
+    const user = userEvent.setup();
+    await loginAsDevSample('dev-user-student-1');
+    renderAppAt();
+    const sidebar = await screen.findByRole('complementary');
+    await user.click(within(sidebar).getByRole('link', { name: 'CROW Academies' }));
+    expect(await screen.findByRole('heading', { name: 'CROW Academies' })).toBeVisible();
   });
 
   it('navigating to a Phase 3 route displays honest unavailable notice', async () => {

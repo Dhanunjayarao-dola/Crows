@@ -55,6 +55,7 @@ describe('RBAC, Same-Account Creator Activation & Privacy Enforcement', () => {
     expect(publicView.preparationVisible).toBe(true);
     expect(publicView.tasks.length).toBeGreaterThan(0);
     expect(publicView.tasks.every((t) => t.isPublic === true)).toBe(true);
+    expect(publicView.tasks.every(t => !('notes' in t))).toBe(true);
 
     // Switching creator-1 to private immediately hides tasks from other viewers
     await updateCreatorPreparationMode('dev-user-creator-1', 'private');
