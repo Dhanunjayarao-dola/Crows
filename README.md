@@ -8,8 +8,8 @@ A desktop-first collective learning and preparation ecosystem for Indian competi
 
 ### Phase 1 (Foundation) Stack
 - **Frontend:** React 19, Vite, JavaScript, Tailwind CSS v4, React Router, TanStack Query, Lucide React
-- **Backend / Auth / DB:** Supabase Auth, Supabase PostgreSQL, Row Level Security (`supabase/migrations/001_phase1_foundation.sql`)
-- **Local Development Adapter:** When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are unset, CROW runs cleanly in an explicitly labeled Local Development Adapter (`localStorage`) with fictional dev seed accounts.
+- **Backend** — Supabase Auth and PostgreSQL. See [migration order and recovery](docs/ARCHITECTURE.md) before configuring an isolated project. Migration 002 requires database verification.
+- **Development** — Leave both Supabase settings blank for fictional browser accounts in local development. Production requires a Supabase URL and publishable or legacy anonymous key when building. Missing configuration shows an error. Never use a service-role or secret key in frontend settings.
 
 ### Local Setup & Commands
 ```powershell

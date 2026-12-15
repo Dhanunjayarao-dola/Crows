@@ -65,6 +65,7 @@ export function AppShell() {
   const [searchResults, setSearchResults] = useState(null);
   const [openMenu, setOpenMenu] = useState(null); // 'notifications' | 'create' | 'account' | null
   const [notifications, setNotifications] = useState([]);
+  const [serviceError, setServiceError] = useState('');
 
   const topbarRef = useRef(null);
 
@@ -73,7 +74,7 @@ export function AppShell() {
     if (user?.id) {
       listNotifications(user.id).then((items) => {
         if (active) setNotifications(items);
-      });
+      }).catch(err => { if (active) setServiceError(err.message); });
     } else {
       setNotifications([]);
     }
@@ -90,8 +91,12 @@ export function AppShell() {
     }
     let cancelled = false;
     const t = setTimeout(async () => {
-      const res = await searchPhase1Catalog(trimmed);
-      if (!cancelled) setSearchResults(res);
+      try {
+        const res = await searchPhase1Catalog(trimmed);
+        if (!cancelled) setSearchResults(res);
+      } catch (err) {
+        if (!cancelled) { setSearchResults(null); setServiceError(err.message); }
+      }
     }, 120);
     return () => {
       cancelled = true;
@@ -114,17 +119,19 @@ export function AppShell() {
 
   async function handleMarkRead(notifId, actionUrl) {
     if (!user?.id) return;
-    await markNotificationRead(user.id, notifId);
+    try { await markNotificationRead(user.id, notifId); }
+    catch (err) { setServiceError(err.message); return; }
     setNotifications((prev) =>
       prev.map((n) => (n.id === notifId ? { ...n, isRead: true } : n))
     );
     setOpenMenu(null);
-    if (actionUrl) navigate(actionUrl);
+    if (/^\/(?![\\/])/.test(actionUrl)) navigate(actionUrl);
   }
 
   async function handleLogout() {
     setOpenMenu(null);
-    await logout();
+    try { await logout(); }
+    catch (err) { setServiceError(err.message); return; }
     navigate('/login');
   }
 
@@ -243,7 +250,7 @@ export function AppShell() {
                       <div className="space-y-1">
                         {searchResults.creators.map((c) => (
                           <button
-                            key={c.userId}
+                          key={c.displayHandle}
                             type="button"
                             onClick={() => {
                               setSearchResults(null);
@@ -589,6 +596,7 @@ export function AppShell() {
 
         <main className="flex-1 min-w-0 overflow-y-auto px-4 py-6 lg:px-8">
           <div className="mx-auto max-w-[1360px]">
+            {serviceError && <p role="alert">{serviceError} <button onClick={() => setServiceError('')}>Dismiss</button></p>}
             <Outlet />
           </div>
         </main>

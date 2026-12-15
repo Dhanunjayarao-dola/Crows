@@ -38,10 +38,11 @@ const queryClient = new QueryClient({
 });
 
 function ProtectedRoute({ children }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, recoveryUserId, user } = useAuth();
   if (isLoading) return <LoadingState label="Restoring CROW session..." />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  return children;
+  if (recoveryUserId) return <Navigate to="/reset-password" replace />;
+  return <div key={user.id + (user.membershipScope || '')} className="contents">{children}</div>;
 }
 
 function CreatorRoute({ children }) {

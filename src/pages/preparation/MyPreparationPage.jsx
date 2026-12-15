@@ -14,14 +14,15 @@ import {
   createPreparationTask,
   listPreparationData,
   updatePreparationTask,
+  getCreatorProfile,
 } from '../../lib/dataAdapter';
 import { Alert, Badge, Button, Card, EmptyState, Input, Select, Textarea } from '../../components/ui/Primitives';
 
 export function MyPreparationPage() {
-  const { user, hasRole, backendStatus } = useAuth();
+  const { user, hasRole } = useAuth();
   const today = useStudyDate();
   const [allDates, setAllDates] = useState(false);
-  const canPreviewSharing = hasRole('individual_creator') && !backendStatus.isLiveBackend;
+  const [canShare, setCanShare] = useState(false);
   const [searchParams] = useSearchParams();
 
   const [tasks, setTasks] = useState([]);
@@ -48,9 +49,15 @@ export function MyPreparationPage() {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const data = await listPreparationData(user.id);
+      const [data, creator] = await Promise.all([
+        listPreparationData(user.id),
+        user.roles.includes('individual_creator') ? getCreatorProfile(user.id) : null,
+      ]);
+      setCanShare(creator?.preparationMode === 'public');
       setTasks(data.tasks);
       setTargets(data.targets);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -71,7 +78,7 @@ export function MyPreparationPage() {
         subjectSlug,
         plannedMinutes,
         notes,
-        isPublic: canPreviewSharing && isPublic,
+        isPublic: canShare && isPublic,
       });
       setAllDates(false);
       setIsPublic(false);
@@ -102,19 +109,23 @@ export function MyPreparationPage() {
     }
   }
 
-  async function handleCycleStatus(task) {
-    const order = ['pending', 'in_progress', 'completed'];
-    const next = order[(order.indexOf(task.status) + 1) % order.length];
-    await updatePreparationTask(user.id, task.id, { status: next });
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)));
+  async function changeTask(task, patch) {
+    setError('');
+    try {
+      await updatePreparationTask(user.id, task.id, patch);
+      setTasks(prev => prev.map(t => t.id === task.id ? { ...t, ...patch } : t));
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
-  async function handleLogMinutes(task, delta) {
-    const nextMinutes = Math.max(0, (task.recordedMinutes || 0) + delta);
-    await updatePreparationTask(user.id, task.id, { recordedMinutes: nextMinutes });
-    setTasks((prev) =>
-      prev.map((t) => (t.id === task.id ? { ...t, recordedMinutes: nextMinutes } : t))
-    );
+  function handleCycleStatus(task) {
+    const order = ['pending', 'in_progress', 'completed'];
+    return changeTask(task, { status: order[(order.indexOf(task.status) + 1) % order.length] });
+  }
+
+  function handleLogMinutes(task, delta) {
+    return changeTask(task, { recordedMinutes: Math.max(0, (task.recordedMinutes || 0) + delta) });
   }
 
   const daily = tasks.filter(task => task.taskDate === today);
@@ -190,18 +201,18 @@ export function MyPreparationPage() {
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                {canPreviewSharing ? (
+                {canShare ? (
                   <label className="inline-flex items-center gap-2 text-xs text-[var(--crow-text-secondary)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isPublic}
                       onChange={(e) => setIsPublic(e.target.checked)}
                     />
-                    Allow sharing in the local creator preview when public
+                    Share title, date, exam, subject and status on my creator profile
                   </label>
                 ) : (
                   <span className="text-xs text-[var(--crow-text-muted)]">
-                    {hasRole('individual_creator') ? 'New tasks are private. Sharing is paused for privacy review.' : 'Student tasks are private to your account.'}
+                    {hasRole('individual_creator') ? 'Switch to Public Mode in Creator Space to share selected tasks.' : 'Student tasks are private to your account.'}
                   </span>
                 )}
                 <Button type="submit" size="sm">
@@ -233,7 +244,7 @@ export function MyPreparationPage() {
                     key={task.id}
                     className="rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] p-3.5 space-y-2"
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-start gap-2.5">
                         <button
                           type="button"
@@ -258,7 +269,12 @@ export function MyPreparationPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        {canPreviewSharing && task.isPublic && <Badge tone="accent">Marked for sharing</Badge>}
+                        {hasRole('individual_creator') && (canShare || task.isPublic) && (
+                          <button type="button" className="text-xs underline cursor-pointer"
+                            onClick={() => changeTask(task, { isPublic: !task.isPublic })}>
+                            {task.isPublic ? 'Remove from shared selection' : 'Share on creator profile'}
+                          </button>
+                        )}
                         <Badge tone={task.status === 'completed' ? 'success' : 'neutral'}>
                           {task.status.replace('_', ' ')}
                         </Badge>

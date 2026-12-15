@@ -1,14 +1,14 @@
 # CROW Development Status
 
-**Current phase** — Phase 1A implemented locally, awaiting visual approval.
+**Current phase** — Phase 1B source changes prepared. Database execution and security acceptance outstanding.
 
 **Last updated** — 2026-12-15
 
-**Specification** — [V5.1](./PRODUCT_SPEC.md), based on revision `0588555`.
+**Specification** — [V5.1](./PRODUCT_SPEC.md), based on revision `3d73e92`.
 
 ---
 
-## 1. Foundation and Phase 1A
+## 1. Foundation and approved Phase 1A checkpoint
 - **Repository & Environment Setup:**
   - Inspected `https://github.com/Dhanunjayarao-dola/Crows` (`main` at `d055238`) and initialized local workspace without deleting or overwriting existing files.
   - Verified Node.js `v26.15.0`, npm `11.21.3`, and Git `2.56.1.windows.2`.
@@ -29,13 +29,15 @@
   - Home opens on six fictional Daily Briefings with teaching diagrams, concept notes, creator links and exam, subject, topic and language filters. Playback, publishing and social actions remain unavailable until Phase 3.
   - My Preparation retains tasks, notes, manual duration, targets and All dates. Daily totals use Asia/Kolkata. Existing dates are preserved.
   - Creator Space leads with daily study and upcoming targets. Sharing, My Content and upcoming teaching have secondary phase previews. Analytics remain separate. Non-creators reach same-account activation.
-  - The local adapter simulates public/private presentation. Supabase public task retrieval and new public shares are paused in the interface. This does not change database access.
+  - Phase 1A temporarily paused live sharing. The Phase 1B client requires migration 002 for authenticated access.
 
-## 2. Awaiting approval and outstanding work
+## 2. Phase 1B implementation and limits
 
-The authentication and academy workflows above describe local coverage and partial integration. Live Supabase has not been tested. Phase 1B must resolve public field visibility, verification authority, academy membership policies and initial admin creation, role consistency, invitations, session recovery, account deletion, suspension, production fallback and audit coverage. See [API and auth](./docs/API_AND_AUTH.md).
-- **Phase 1 Visual Inspection:** Local dev server launched for user review.
-- **GitHub Push:** Held per instruction (`Do not proceed to Phase 2 or push changes to GitHub without my approval`).
+- Added transactional migration `002_phase1b_security.sql` after the original 001. It replaces the 25 foundation policies, restricts column privileges, adds active-account checks and scoped functions, and denies anonymous CROW data access. No remote migration was applied.
+- Added atomic creator and academy operations, restricted task projections, membership-based dashboards and seven-day single-use invitations in Academies. Invitations require a verified email and are delivered in-app only.
+- Centralized auth events, expiry checks, recovery and fail-closed configuration. Live deletion requests restrict access and retain records for review. No irreversible purge or retention timetable has been approved.
+- Added normalized, checked database responses and client error states. No Phase 2 work, deployment, commit or push.
+- Read [API and auth](docs/API_AND_AUTH.md) for authorization and retention responsibilities, [architecture](docs/ARCHITECTURE.md) for migration order and rollback, and [testing](docs/TESTING.md) for outstanding verification.
 
 ## 3. Remaining Phases (Scheduled After Phase 1 Approval)
 - **Phase 2 — Preparation:** Full monthly/weekly/daily Preparation Calendar, Roadmaps & Timetables builder/independent copies, persistent timestamp-based Floating Study Timer, My Library, and PDF.js workspace with private annotations.
@@ -46,14 +48,18 @@ The authentication and academy workflows above describe local coverage and parti
 - **Phase 7 — Production:** Platform Administration, moderation, audit trails, security hardening, performance/accessibility tuning, E2E suite, and Vercel/Supabase/Cloudflare/LiveKit deployment.
 
 ## 4. Dependencies, Credentials & Known Limitations
-- **Supabase:** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are currently blank in `.env.example`; the app runs in an explicitly labeled **Local Development Auth & Data Adapter** (`localStorage`) until live Supabase project credentials are supplied.
+- **Supabase** — Only local development with both public settings absent permits sample accounts. Production builds require a valid HTTPS endpoint and browser publishable or legacy anonymous key. The unconfigured build shows a configuration error.
 - **Google OAuth:** Disabled with clear UI status (`Google Sign-In (Unconfigured)`) until Supabase Google provider + `VITE_ENABLE_GOOGLE_AUTH=true` are configured.
 - **Future Integrations:** LiveKit, Cloudflare R2, PDF.js, and Razorpay are not active in Phase 1.
 
-## 5. Verification & Test Results
-- `npm.cmd test` passed 21/21 tests across four files in 9.62 seconds using the local adapter.
-- `npm.cmd run build` succeeded in 8.17 seconds. The main JavaScript chunk was 693.34 kB, 191.43 kB gzipped. Vite warned about the 500 kB threshold.
-- Browser review covered Home, My Preparation and Creator Space in 1440 × 900 and 390 × 844 frames. Checked light and dark themes, corrected mobile header overlap and creator task clipping. The mascot matches the Git blob at `0588555`.
+## 5. Phase 1B verification
 
-## 6. Next Task
-- Stop for Phase 1A visual review. Phase 1B and Phase 2 require separate authorization.
+- `npm.cmd test` passed 41 of 41 tests across six files in 6.77 seconds. This includes all 21 original tests plus 20 new local and mocked cases.
+- `npm.cmd run build` without credentials succeeded in 3.84 seconds. The error-state build included the expected configuration diagnostic and no checked development-account markers.
+- A second build with synthetic public configuration succeeded in 4.73 seconds. The 679.66 kB JavaScript chunk (188.77 kB gzip) triggered Vite’s 500 kB warning. The checked build contained application RPCs and no tested seed identifiers or unrelated environment marker.
+- The original JPEG matches `3d73e92`. Migration 001, dependencies and product specification V5.1 remain unchanged.
+- `supabase/tests/phase1b.sql` was not executed. No suitable authorized local Supabase, PostgreSQL or container tooling was found. The SQL, effective privileges, live Auth, concurrency and PostgREST behavior remain unverified.
+
+## 6. Approval checkpoint
+
+Stop after Phase 1B. Phase 1C requires approval and an isolated test stack, configured Auth return URLs, verification and recovery email templates, public browser settings and a protected migration-owner connection. Review existing grants, memberships, legacy shared flags, verification decisions and recovery procedures before any rollout. Remote migration or deployment requires separate authorization.

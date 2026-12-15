@@ -1,4 +1,4 @@
-# CROW Technical Architecture (Phase 1: Foundation)
+# CROW Technical Architecture (Phase 1B)
 
 **Tagline:** Learn. Teach. Discuss. Grow.
 
@@ -15,6 +15,7 @@ public/
 supabase/
   migrations/
     001_phase1_foundation.sql
+    002_phase1b_security.sql
   seed.sql
 src/
   config/
@@ -46,8 +47,8 @@ src/
 ## 3. Core Architectural Rules
 1. **Extensible Taxonomy:** Exams, subjects, and languages are stored as normalized records (`exams`, `subjects`, `exam_subjects`, `languages`) rather than hardcoded conditionals in components.
 2. **Same-Account Role Evolution:** A `student` activates `individual_creator` on the same `profiles` record via `user_roles` and `creator_profiles`, never a separate account.
-3. **Preparation privacy.** The development adapter filters sample tasks and omits private notes from external previews. Supabase public task reads are paused in the UI pending Phase 1B. The current row policy does not isolate private columns.
-4. **Honest Adapter Boundaries:** When `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are absent, the app runs explicitly in **Local Development Mode** (persisted in `localStorage`) with clear status indicators and never claims live remote persistence, OAuth, or payments.
+3. **Preparation privacy.** Owner tables and authenticated public projections are separate. See [API and auth](API_AND_AUTH.md).
+4. **Runtime boundaries.** Only unconfigured local development uses fictional storage. Production requires explicit public Supabase configuration.
 
 ## Phase 1A data flow
 
@@ -55,4 +56,15 @@ Home calls `listBriefingPreviews()` for six fictional examples from `src/data/de
 
 My Preparation and Creator Space use `src/lib/studyDate.js` with Asia/Kolkata for date-only keys. Both derive daily summaries from matching records. All dates retains existing records without rewriting stored dates. The UI refreshes its study day on focus and every ten seconds.
 
-The CreatorRoute guard directs non-creators to activation for both the workspace and analytics. This guard governs presentation only. See API_AND_AUTH.md for outstanding database work.
+The CreatorRoute guard directs non-creators to activation for both the workspace and analytics. This guard governs presentation only. Authorization lives in grants, policies and scoped functions.
+
+## Phase 1B runtime
+
+Vite loads and validates a narrow public configuration using `src/lib/runtimeConfig.js`. Automatic VITE variable exposure is disabled. A production build without valid configuration renders a configuration error. The development server accepts an HTTP URL only on loopback. Tests force fictional configuration. The adapter retains its existing public entry points, delegating checked requests, nested response normalization and authenticated public task projections to `src/lib/database.js`.
+
+## Migration sequence and rollback
+
+1. Use a disposable local Supabase stack containing Auth, the standard Supabase roles, auth.uid(), auth.users with confirmation, anonymous and ban fields, and a trusted migration owner with access to Auth and authority to bypass owner RLS. Do not expose crow_private through PostgREST. Keep the migration owner separate from browser roles.
+2. For a new isolated database apply 001, then 002, then the existing taxonomy seed. For an existing 001 database inspect migration history and privileges, take a verified protected backup and apply only 002 after approval. Never replay 001 or reset an existing project. Review legacy records listed in [API and auth](API_AND_AUTH.md). Missing or unexpected policies abort the transaction. Check for custom inherited grants and older exposed views or functions separately.
+3. Migration 002 replaces 001’s 25 policies, restricts grants, fixes function search paths, adds private invitation storage and uses security-definer functions with explicit caller checks. Membership decisions read base rows without mutually recursive policies. Application clients require the new functions before login. Coordinate the schema and client rollout, refresh the API schema cache and run the isolation tests before release.
+4. An error before commit rolls back 002. After commit, isolate affected traffic and prefer a reviewed forward fix preserving all records and invitations. Do not restore 001’s permissive policies or drop the private schema. If recovery is required, rehearse recovery to a separate database from the verified backup, reconcile later writes and obtain approval before cutover. Never apply to a remote project without explicit permission.

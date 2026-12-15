@@ -16,6 +16,8 @@ import {
   getInstituteBySlug,
   getUserAcademyMemberships,
   inviteInstituteFaculty,
+  listAcademyInvitations,
+  acceptAcademyInvitation,
   listInstitutes,
 } from '../../lib/dataAdapter';
 import {
@@ -31,15 +33,35 @@ import {
 } from '../../components/ui/Primitives';
 
 export function AcademiesDiscoveryPage() {
-  const { hasRole } = useAuth();
+  const { hasRole, refreshSession } = useAuth();
+  const [invitations, setInvitations] = useState([]);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  async function accept(id) {
+    setError('');
+    try {
+      await acceptAcademyInvitation(id);
+      setInvitations(prev => prev.filter(item => item.id !== id));
+      await refreshSession();
+      navigate('/academies/dashboard');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
   const [institutes, setInstitutes] = useState([]);
   const [examFilter, setExamFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    listInstitutes()
-      .then(setInstitutes)
-      .finally(() => setLoading(false));
+    let active = true;
+    Promise.all([listInstitutes(), listAcademyInvitations()])
+      .then(([items, pending]) => {
+        if (active) { setInstitutes(items); setInvitations(pending); }
+      })
+      .catch(err => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const filtered = examFilter
@@ -71,7 +93,14 @@ export function AcademiesDiscoveryPage() {
           </Link>
         </div>
       </div>
-
+      {error && <Alert tone="error">{error}</Alert>}
+      {invitations.map(item => (
+        <Card key={item.id} className="flex flex-wrap gap-3 items-center justify-between text-sm">
+          <span>{item.name} · {item.memberRole.replace('institute_', '')} · {item.assignedSubjects.join(', ')}
+            {' '}· Expires {new Date(item.expiresAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</span>
+          <Button size="sm" onClick={() => accept(item.id)}>Accept invitation</Button>
+        </Card>
+      ))}
       <div className="flex flex-wrap items-center gap-3">
         <Select
           id="acad-exam-filter"
@@ -140,15 +169,21 @@ export function AcademyPublicProfilePage() {
   const { slug } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
+    setError('');
     setLoading(true);
     getInstituteBySlug(slug)
-      .then(setData)
-      .finally(() => setLoading(false));
+      .then(row => { if (active) setData(row); })
+      .catch(err => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [slug]);
 
   if (loading) return <LoadingState label="Loading academy profile..." />;
+  if (error) return <Alert tone="error">{error}</Alert>;
   if (!data) {
     return (
       <EmptyState
@@ -196,6 +231,7 @@ export function AcademyPublicProfilePage() {
               ))}
             </div>
           </div>
+            {institute.officialEmail && (
           <div>
             <p className="font-semibold text-[var(--crow-text-secondary)]">Official Contact</p>
             <p className="mt-1 text-[var(--crow-text-primary)]">{institute.officialEmail}</p>
@@ -203,6 +239,7 @@ export function AcademyPublicProfilePage() {
               <p className="text-[var(--crow-text-muted)]">{institute.officialPhone}</p>
             )}
           </div>
+            )}
           <div>
             <p className="font-semibold text-[var(--crow-text-secondary)]">Policies</p>
             <p className="mt-1 text-[var(--crow-text-secondary)]">
@@ -489,6 +526,7 @@ export function AcademyDashboardPage() {
           setSelectedInstId(list[0].institute.id);
         }
       })
+      .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, [user?.id]);
 
@@ -497,10 +535,13 @@ export function AcademyDashboardPage() {
       setDashboard(null);
       return;
     }
+    let active = true;
+    setDashboard(null);
     setError('');
     getAcademyDashboardForUser(user.id, selectedInstId)
-      .then(setDashboard)
-      .catch((err) => setError(err.message));
+      .then(result => { if (active) setDashboard(result); })
+      .catch(err => { if (active) setError(err.message); });
+    return () => { active = false; };
   }, [user?.id, selectedInstId]);
 
   async function handleInvite(e) {
@@ -514,10 +555,11 @@ export function AcademyDashboardPage() {
         assignedSubjects: [facSubject],
         qualifications: facQual,
       });
-      setDashboard((prev) => ({
+      setDashboard(prev => prev?.institute.id === selectedInstId ? {
         ...prev,
-        members: [...prev.members, created],
-      }));
+        members: [...prev.members.filter(member => member.status !== 'invited' ||
+          member.email !== created.email), created],
+      } : prev);
       setFacName('');
       setFacEmail('');
       setFacQual('');
@@ -527,6 +569,7 @@ export function AcademyDashboardPage() {
   }
 
   if (loading) return <LoadingState label="Loading Academy Dashboard..." />;
+  if (error && !memberships.length) return <Alert tone="error">{error}</Alert>;
 
   if (memberships.length === 0) {
     return (
@@ -568,7 +611,7 @@ export function AcademyDashboardPage() {
 
       {error && <Alert tone="error">{error}</Alert>}
 
-      {dashboard && (
+      {dashboard?.institute.id === selectedInstId && (
         <>
           <Card className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -693,9 +736,10 @@ export function AcademyDashboardPage() {
                       placeholder="e.g. M.Tech, 5 yrs experience"
                     />
                     <Button type="submit" size="sm" className="w-full">
-                      Send Faculty Assignment
+                      Create in-app invitation
                     </Button>
                   </form>
+                    <p className="text-xs">The recipient can accept in CROW Academies with their verified email within seven days.</p>
                 </>
               ) : (
                 <div className="space-y-2 text-xs text-[var(--crow-text-secondary)]">

@@ -13,7 +13,7 @@ import { CrowLogo } from '../../components/brand/CrowLogo';
 import { Alert, Badge, Button, Card, Input, Select } from '../../components/ui/Primitives';
 
 export function LoginPage() {
-  const { login, loginAsDevSample, signInWithGoogle, verifyEmail, backendStatus } = useAuth();
+  const { login, loginAsDevSample, signInWithGoogle, verifyEmail, backendStatus, authError } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -27,7 +27,8 @@ export function LoginPage() {
   const [verifyCode, setVerifyCode] = useState('');
   const [devCodeHint, setDevCodeHint] = useState('');
 
-  const redirectTo = searchParams.get('next') || '/';
+  const next = searchParams.get('next');
+  const redirectTo = /^\/[a-z0-9/-]*$/i.test(next) && !next.startsWith('//') ? next : '/';
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -92,7 +93,8 @@ export function LoginPage() {
             {backendStatus.label}
           </Alert>
 
-          {!backendStatus.isLiveBackend && (
+          {authError && <Alert tone="error">{authError}</Alert>}
+          {import.meta.env.DEV && !backendStatus.isLiveBackend && (
             <Card padding="p-4" className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-[var(--crow-text-primary)]">
@@ -135,7 +137,7 @@ export function LoginPage() {
             </h1>
             <p className="mt-1 text-xs text-[var(--crow-text-secondary)]">
               {pendingVerifyEmail
-                ? `Enter the 6-digit verification code for ${pendingVerifyEmail}.`
+                ? `Enter the verification code for ${pendingVerifyEmail}.`
                 : 'Access your personal preparation workspace, Creator Space, or Academy Dashboard.'}
             </p>
           </div>
@@ -370,7 +372,9 @@ export function RegisterPage() {
 }
 
 export function ResetPasswordPage() {
-  const { requestPasswordReset, completePasswordReset, backendStatus } = useAuth();
+  const [params] = useSearchParams();
+  const invalidLink = params.has('error') || new URLSearchParams(window.location.hash.slice(1)).has('error');
+  const { requestPasswordReset, completePasswordReset, backendStatus, recoveryUserId, authError, user } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -390,7 +394,7 @@ export function ResetPasswordPage() {
       const res = await requestPasswordReset(email);
       setDevTokenHint(res.devResetToken || '');
       setMessage('If this email is registered, a password reset instruction has been issued.');
-      setStep('confirm');
+      if (!backendStatus.isLiveBackend) setStep('confirm');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -423,10 +427,10 @@ export function ResetPasswordPage() {
           </p>
         </div>
 
-        {error && <Alert tone="error">{error}</Alert>}
+        {(error || authError || invalidLink) && <Alert tone="error">{error || authError || 'Recovery link unavailable. Request a new link.'}</Alert>}
         {message && <Alert tone="info">{message}</Alert>}
 
-        {step === 'request' ? (
+        {(backendStatus.isLiveBackend ? !recoveryUserId || user?.id !== recoveryUserId : step === 'request') ? (
           <form onSubmit={handleRequest} className="space-y-4">
             <Input
               id="reset-email"
@@ -448,13 +452,15 @@ export function ResetPasswordPage() {
                 Token: <strong className="text-[var(--crow-text-primary)]">{devTokenHint}</strong>
               </Alert>
             )}
-            <Input
-              id="reset-token"
-              label="Reset Token"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              required
-            />
+            {!backendStatus.isLiveBackend && (
+              <Input
+                id="reset-token"
+                label="Reset Token"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                required
+              />
+            )}
             <Input
               id="reset-new-password"
               label="New Password"

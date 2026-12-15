@@ -1,4 +1,5 @@
-import { supabase, isSupabaseConfigured, isGoogleAuthConfigured } from './supabase';
+import { supabase, isDevelopment, isSupabaseConfigured, isGoogleAuthConfigured } from './supabase';
+import { query, rpc, creatorView } from './database';
 import {
   DEV_SEED_USERS,
   DEV_SEED_CREATORS,
@@ -13,7 +14,7 @@ import { DEV_BRIEFINGS } from '../data/devBriefings';
 import { EXAMS, SUBJECTS, LANGUAGES } from '../config/taxonomy';
 
 export function listBriefingPreviews() {
-  if (isSupabaseConfigured) return [];
+  if (!import.meta.env.DEV || !isDevelopment) return [];
   return DEV_BRIEFINGS.map(item => ({
     ...item, creator: DEV_SEED_CREATORS.find(c => c.displayHandle === item.handle),
   }));
@@ -33,6 +34,7 @@ function hashPasswordDev(raw) {
 }
 
 function createInitialDevDb() {
+  if (!import.meta.env.DEV || !isDevelopment) throw new Error('Development data disabled.');
   const todayStr = getTodayIsoDate();
   const passwords = {};
   for (const u of DEV_SEED_USERS) {
@@ -41,20 +43,21 @@ function createInitialDevDb() {
 
   return {
     version: 1,
-    users: DEV_SEED_USERS,
+    users: structuredClone(DEV_SEED_USERS),
     passwords,
     verificationTokens: {},
     resetTokens: {},
-    creators: DEV_SEED_CREATORS,
-    institutes: DEV_SEED_INSTITUTES,
-    instituteMembers: DEV_SEED_INSTITUTE_MEMBERS,
+    creators: structuredClone(DEV_SEED_CREATORS),
+    institutes: structuredClone(DEV_SEED_INSTITUTES),
+    instituteMembers: structuredClone(DEV_SEED_INSTITUTE_MEMBERS),
     tasks: buildSeedTasks(todayStr),
-    targets: DEV_SEED_TARGETS,
-    notifications: DEV_SEED_NOTIFICATIONS,
+    targets: structuredClone(DEV_SEED_TARGETS),
+    notifications: structuredClone(DEV_SEED_NOTIFICATIONS),
   };
 }
 
 function loadDevDb() {
+  if (!isDevelopment) throw new Error('Development data disabled.');
   try {
     const raw = localStorage.getItem(DEV_DB_KEY);
     if (!raw) {
@@ -64,8 +67,7 @@ function loadDevDb() {
     }
     return JSON.parse(raw);
   } catch {
-    const init = createInitialDevDb();
-    return init;
+    throw new Error('Cannot read development records. Existing data was left intact.');
   }
 }
 
@@ -103,59 +105,54 @@ function slugify(input) {
 
 export function getBackendStatus() {
   return {
-    mode: isSupabaseConfigured ? 'supabase' : 'local_dev_adapter',
+    mode: isSupabaseConfigured ? 'supabase' : isDevelopment ? 'local_dev_adapter' : 'invalid',
     isLiveBackend: isSupabaseConfigured,
     isGoogleAuthEnabled: isGoogleAuthConfigured,
     label: isSupabaseConfigured
-      ? 'Supabase Auth & PostgreSQL Connected'
-      : 'Local Development Adapter (Supabase credentials not configured)',
+      ? 'Supabase configured'
+      : isDevelopment ? 'Local Development Adapter (fictional accounts)' : 'Configuration error',
   };
 }
 
 export async function getCurrentSession() {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.auth.getSession();
-    if (error || !data?.session?.user) return null;
-    const authUser = data.session.user;
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', authUser.id)
-      .maybeSingle();
-    const { data: roleRows } = await supabase
-      .from('user_roles')
-      .select('role_code')
-      .eq('user_id', authUser.id);
-    const roles = roleRows?.map((r) => r.role_code) || ['student'];
-
+    if (error) throw new Error('Session restoration failed.');
+    if (!data.session) return null;
+    const { data: identity, error: identityError } = await supabase.auth.getUser();
+    if (identityError || !identity.user || data.session.user.id !== identity.user.id ||
+        data.session.expires_at * 1000 <= Date.now()) throw new Error('Session expired. Sign in again.');
+    const id = identity.user.id;
+    const [profile, roles, memberships] = await Promise.all([
+      query(supabase.from('profiles').select('*').eq('id', id).single()),
+      query(supabase.from('user_roles').select('role_code').eq('user_id', id)),
+      rpc('crow_memberships'),
+    ]);
+    if (profile.id !== id || profile.accountStatus !== 'active') throw new Error('Account unavailable.');
+    const codes = roles.map(row => row.roleCode)
+      .filter(role => !['institute_admin','institute_faculty','coaching_institute'].includes(role));
+    for (const membership of memberships) {
+      codes.push(membership.memberRole);
+      if (membership.memberRole === 'institute_admin') codes.push('coaching_institute');
+    }
     return {
-      user: sanitizeUser({
-        id: authUser.id,
-        email: authUser.email,
-        fullName: profile?.full_name || authUser.user_metadata?.full_name || '',
-        avatarUrl: profile?.avatar_url || '',
-        preferredLanguages: profile?.preferred_languages || ['en'],
-        targetExamSlugs: profile?.target_exam_slugs || [],
-        targetSubjectSlugs: profile?.target_subject_slugs || [],
-        preparationStage: profile?.preparation_stage || 'foundation',
-        targetExamDate: profile?.target_exam_date || '',
-        privacyLevel: profile?.privacy_level || 'private',
-        onboardingCompleted: Boolean(profile?.onboarding_completed),
-        emailVerified: Boolean(authUser.email_confirmed_at),
-        roles,
-        accountStatus: profile?.account_status || 'active',
-      }),
+      user: {
+        ...sanitizeUser({ ...profile, email: identity.user.email, emailVerified: Boolean(identity.user.email_confirmed_at),
+          roles: [...new Set(codes)] }),
+        membershipScope: JSON.stringify(memberships),
+      },
       accessToken: data.session.access_token,
       mode: 'supabase',
     };
   }
 
+  if (!isDevelopment) throw new Error('Configuration error.');
   const sessionRaw = localStorage.getItem(DEV_SESSION_KEY);
   if (!sessionRaw) return null;
   try {
     const parsed = JSON.parse(sessionRaw);
     const db = loadDevDb();
-    const user = db.users.find((u) => u.id === parsed.userId && u.accountStatus !== 'deleted');
+    const user = db.users.find((u) => u.id === parsed.userId && u.accountStatus === 'active');
     if (!user) {
       localStorage.removeItem(DEV_SESSION_KEY);
       return null;
@@ -185,7 +182,7 @@ export async function registerWithEmail({ email, password, fullName }) {
       password,
       options: { data: { full_name: fullName || '' } },
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error('Registration failed. Check your details and try again.');
     return {
       requiresVerification: !data.session,
       user: data.user ? sanitizeUser({ id: data.user.id, email: data.user.email, fullName, roles: ['student'] }) : null,
@@ -248,7 +245,7 @@ export async function verifyEmail({ email, code }) {
       token: String(code || '').trim(),
       type: 'signup',
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error('Invalid or expired email verification code.');
     return { verified: Boolean(data?.user) };
   }
 
@@ -257,7 +254,7 @@ export async function verifyEmail({ email, code }) {
   if (!expected || expected !== String(code || '').trim()) {
     throw new Error('Invalid or expired verification code.');
   }
-  const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
+  const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail && u.accountStatus === 'active');
   if (!user) throw new Error('Account not found.');
   user.emailVerified = true;
   delete db.verificationTokens[cleanEmail];
@@ -281,12 +278,15 @@ export async function loginWithEmail({ email, password }) {
       email: cleanEmail,
       password,
     });
-    if (error) throw new Error(error.message);
+    if (error?.code === 'email_not_confirmed') {
+      throw Object.assign(new Error('Please verify your email.'), { code: 'EMAIL_NOT_VERIFIED' });
+    }
+    if (error) throw new Error('Sign in failed. Check your credentials and account status.');
     return getCurrentSession();
   }
 
   const db = loadDevDb();
-  const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail && u.accountStatus !== 'deleted');
+  const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail && u.accountStatus === 'active');
   if (!user) {
     throw new Error('Invalid email or password.');
   }
@@ -306,11 +306,11 @@ export async function loginWithEmail({ email, password }) {
 }
 
 export async function loginAsDevSample(sampleUserId) {
-  if (isSupabaseConfigured) {
+  if (!import.meta.env.DEV || !isDevelopment) {
     throw new Error('Sample quick-switch is disabled when connected to live Supabase.');
   }
   const db = loadDevDb();
-  const user = db.users.find((u) => u.id === sampleUserId && u.accountStatus !== 'deleted');
+  const user = db.users.find((u) => u.id === sampleUserId && u.accountStatus === 'active');
   if (!user) throw new Error('Sample account not found.');
   const token = `dev-tok-${Date.now()}`;
   localStorage.setItem(DEV_SESSION_KEY, JSON.stringify({ userId: user.id, token }));
@@ -327,7 +327,7 @@ export async function signInWithGoogle() {
     provider: 'google',
     options: { redirectTo: `${window.location.origin}/` },
   });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error('Google sign-in could not start.');
 }
 
 export async function requestPasswordReset(email) {
@@ -338,12 +338,12 @@ export async function requestPasswordReset(email) {
     const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error('Recovery email request failed. Please retry.');
     return { sent: true, devResetToken: null };
   }
 
   const db = loadDevDb();
-  const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail && u.accountStatus !== 'deleted');
+  const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail && u.accountStatus === 'active');
   if (!user) {
     // Avoid user enumeration in production; in dev adapter clarify token only for registered accounts
     return { sent: true, devResetToken: null };
@@ -354,15 +354,18 @@ export async function requestPasswordReset(email) {
   return { sent: true, devResetToken: token };
 }
 
-export async function completePasswordReset({ email, token, newPassword }) {
+export async function completePasswordReset({ email, token, newPassword, recoveryUserId }) {
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!newPassword || newPassword.length < 8) {
     throw new Error('New password must be at least 8 characters long.');
   }
 
   if (isSupabaseConfigured && supabase) {
+    const current = await getCurrentSession();
+    if (!recoveryUserId || current?.user.id !== recoveryUserId) throw new Error('Open a valid recovery link first.');
     const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error('Password update failed. Request a fresh recovery link.');
+    await logout();
     return { updated: true };
   }
 
@@ -379,7 +382,8 @@ export async function completePasswordReset({ email, token, newPassword }) {
 
 export async function logout() {
   if (isSupabaseConfigured && supabase) {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) throw new Error('Sign out failed. Please retry.');
     return;
   }
   localStorage.removeItem(DEV_SESSION_KEY);
@@ -396,17 +400,16 @@ export async function updateStudentProfile(userId, updates) {
       target_exam_slugs: updates.targetExamSlugs,
       target_subject_slugs: updates.targetSubjectSlugs,
       preparation_stage: updates.preparationStage,
-      target_exam_date: updates.targetExamDate || null,
+      target_exam_date: updates.targetExamDate === undefined ? undefined : updates.targetExamDate || null,
       privacy_level: updates.privacyLevel,
-      onboarding_completed: updates.onboardingCompleted ?? true,
+      onboarding_completed: updates.onboardingCompleted,
     };
-    const { error } = await supabase.from('profiles').update(payload).eq('id', userId);
-    if (error) throw new Error(error.message);
+    await query(supabase.from('profiles').update(payload).eq('id', userId).select('id').single());
     return (await getCurrentSession())?.user;
   }
 
   const db = loadDevDb();
-  const user = db.users.find((u) => u.id === userId && u.accountStatus !== 'deleted');
+  const user = db.users.find((u) => u.id === userId && u.accountStatus === 'active');
   if (!user) throw new Error('Profile not found.');
 
   Object.assign(user, {
@@ -429,14 +432,17 @@ export async function deleteOwnAccount(userId, confirmationEmail) {
   if (!userId) throw new Error('Authentication required.');
 
   if (isSupabaseConfigured && supabase) {
-    // Soft-delete marker on profile; full auth.users purge requires server-side Edge Function with service role
-    const { error } = await supabase
-      .from('profiles')
-      .update({ account_status: 'pending_deletion', privacy_level: 'private' })
-      .eq('id', userId);
-    if (error) throw new Error(error.message);
-    await supabase.auth.signOut();
-    return { deleted: true, note: 'Account marked for deletion and signed out.' };
+    const current = await getCurrentSession();
+    if (current?.user.id !== userId || confirmationEmail?.trim().toLowerCase() !== current.user.email.toLowerCase()) {
+      throw new Error('Confirmation email does not match your account email.');
+    }
+    await rpc('crow_request_deletion', { confirmation: confirmationEmail });
+    try {
+      await logout();
+    } catch {
+      throw new Error('Deletion requested. Sign out failed. Close this session and clear site data.');
+    }
+    return { deleted: false, pending: true };
   }
 
   const db = loadDevDb();
@@ -464,25 +470,7 @@ export async function deleteOwnAccount(userId, confirmationEmail) {
 export async function getCreatorProfile(userId) {
   if (!userId) return null;
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase
-      .from('creator_profiles')
-      .select('*')
-      .eq('user_id', userId)
-      .maybeSingle();
-    if (!data) return null;
-    return {
-      userId: data.user_id,
-      displayHandle: data.display_handle,
-      bio: data.bio,
-      educationBackground: data.education_background,
-      expertiseSubjects: data.expertise_subjects,
-      examExperience: data.exam_experience,
-      teachingLanguages: data.teaching_languages,
-      preparationInterests: data.preparation_interests,
-      preparationMode: data.preparation_mode,
-      verificationStatus: data.verification_status,
-      verificationNotes: data.verification_notes || '',
-    };
+    return query(supabase.from('creator_profiles').select('*').eq('user_id', userId).maybeSingle());
   }
 
   const db = loadDevDb();
@@ -496,30 +484,12 @@ export async function activateOrUpdateCreatorProfile(userId, payload) {
   const handle = slugify(payload.displayHandle || payload.fullName || userId.slice(-6));
 
   if (isSupabaseConfigured && supabase) {
-    const { error: roleErr } = await supabase
-      .from('user_roles')
-      .upsert({ user_id: userId, role_code: 'individual_creator' }, { onConflict: 'user_id,role_code' });
-    if (roleErr) throw new Error(roleErr.message);
-
-    const { error: cpErr } = await supabase.from('creator_profiles').upsert({
-      user_id: userId,
-      display_handle: handle,
-      bio: payload.bio,
-      education_background: payload.educationBackground || '',
-      expertise_subjects: payload.expertiseSubjects || [],
-      exam_experience: payload.examExperience || '',
-      teaching_languages: payload.teachingLanguages || ['en'],
-      preparation_interests: payload.preparationInterests || [],
-      preparation_mode: payload.preparationMode === 'public' ? 'public' : 'private',
-      verification_notes: payload.verificationNotes || '',
-      verification_status: payload.verificationNotes ? 'pending' : 'unverified',
-    });
-    if (cpErr) throw new Error(cpErr.message);
+    await rpc('crow_activate_creator', { payload: { ...payload, displayHandle: handle } });
     return getCreatorProfile(userId);
   }
 
   const db = loadDevDb();
-  const user = db.users.find((u) => u.id === userId && u.accountStatus !== 'deleted');
+  const user = db.users.find((u) => u.id === userId && u.accountStatus === 'active');
   if (!user) throw new Error('User not found.');
   if (!user.roles.includes('individual_creator')) {
     user.roles.push('individual_creator');
@@ -561,11 +531,8 @@ export async function updateCreatorPreparationMode(userId, mode) {
     throw new Error('Invalid preparation mode.');
   }
   if (isSupabaseConfigured && supabase) {
-    const { error } = await supabase
-      .from('creator_profiles')
-      .update({ preparation_mode: mode })
-      .eq('user_id', userId);
-    if (error) throw new Error(error.message);
+    await query(supabase.from('creator_profiles').update({ preparation_mode: mode })
+      .eq('user_id', userId).select('user_id').single());
     return mode;
   }
 
@@ -578,44 +545,18 @@ export async function updateCreatorPreparationMode(userId, mode) {
 }
 
 /**
- * Enforces backend/RLS-equivalent preparation privacy when viewing a Creator profile.
+ * The live path only reads authenticated projections. Local data is a simulation.
  */
 export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
   if (isSupabaseConfigured && supabase) {
-    const { data: creator } = await supabase
-      .from('creator_profiles')
-      .select('*, profiles(full_name)')
-      .eq(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(handleOrUserId)
-        ? 'user_id' : 'display_handle', handleOrUserId)
-      .maybeSingle();
-    if (!creator) return null;
-    const isOwner = viewerUserId === creator.user_id;
-    // Phase 1B must restrict public columns in the database before sharing resumes.
-    return {
-      creator: {
-        userId: creator.user_id,
-        fullName: creator.profiles?.full_name || creator.display_handle,
-        displayHandle: creator.display_handle,
-        bio: creator.bio,
-        educationBackground: creator.education_background,
-        expertiseSubjects: creator.expertise_subjects,
-        examExperience: creator.exam_experience,
-        teachingLanguages: creator.teaching_languages,
-        preparationInterests: creator.preparation_interests,
-        preparationMode: creator.preparation_mode,
-        verificationStatus: creator.verification_status,
-      },
-      isOwner,
-      preparationVisible: false,
-      tasks: [],
-    };
+    return creatorView(handleOrUserId);
   }
 
   const db = loadDevDb();
   const creator = db.creators.find(
     (c) => c.displayHandle === handleOrUserId || c.userId === handleOrUserId
   );
-  if (!creator) return null;
+  if (!creator || !db.users.some(u => u.id === creator.userId && u.accountStatus === 'active')) return null;
 
   const isOwner = viewerUserId === creator.userId;
   const preparationVisible = isOwner || creator.preparationMode === 'public';
@@ -623,12 +564,12 @@ export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
   // Strict privacy enforcement: private mode hides ALL preparation tasks from external viewers
   const tasks = preparationVisible
     ? db.tasks.filter(
-        (t) => t.userId === creator.userId && (isOwner || t.isPublic === true)
+        (t) => t.userId === creator.userId && (isOwner || (t.isPublic === true && t.taskDate <= getTodayIsoDate()))
       )
     : [];
 
   return {
-    creator,
+    creator: isOwner ? creator : { ...creator, verificationNotes: undefined, preparationInterests: [] },
     isOwner,
     preparationVisible,
     tasks: isOwner ? tasks : tasks.map(({ id, title, examSlug, subjectSlug, taskDate, status, isPublic }) =>
@@ -638,22 +579,11 @@ export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
 
 export async function listDiscoverableCreators() {
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase.from('creator_profiles').select('*, profiles(full_name)');
-    return (data || []).map((c) => ({
-      userId: c.user_id,
-      fullName: c.profiles?.full_name || c.display_handle,
-      displayHandle: c.display_handle,
-      bio: c.bio,
-      expertiseSubjects: c.expertise_subjects,
-      examExperience: c.exam_experience,
-      teachingLanguages: c.teaching_languages,
-      preparationInterests: c.preparation_interests,
-      preparationMode: c.preparation_mode,
-      verificationStatus: c.verification_status,
-    }));
+    return rpc('crow_creators');
   }
   const db = loadDevDb();
-  return db.creators;
+  return db.creators.filter(c => db.users.some(u => u.id === c.userId && u.accountStatus === 'active'))
+    .map(c => ({ ...c, verificationNotes: undefined, preparationInterests: [] }));
 }
 
 // ---------------------------------------------------------------------------
@@ -664,43 +594,11 @@ export async function listPreparationData(userId) {
   if (!userId) return { tasks: [], targets: [] };
 
   if (isSupabaseConfigured && supabase) {
-    const [{ data: tasks }, { data: targets }] = await Promise.all([
-      supabase
-        .from('preparation_tasks')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('preparation_targets')
-        .select('*')
-        .eq('user_id', userId)
-        .order('target_date', { ascending: true }),
+    const [tasks, targets] = await Promise.all([
+      query(supabase.from('preparation_tasks').select('*').eq('user_id', userId).order('created_at', { ascending: false })),
+      query(supabase.from('preparation_targets').select('*').eq('user_id', userId).order('target_date')),
     ]);
-    return {
-      tasks: (tasks || []).map((t) => ({
-        id: t.id,
-        userId: t.user_id,
-        examSlug: t.exam_slug,
-        subjectSlug: t.subject_slug,
-        title: t.title,
-        notes: t.notes,
-        plannedMinutes: t.planned_minutes,
-        recordedMinutes: t.recorded_minutes,
-        status: t.status,
-        taskDate: t.task_date,
-        isPublic: t.is_public,
-      })),
-      targets: (targets || []).map((tg) => ({
-        id: tg.id,
-        userId: tg.user_id,
-        title: tg.title,
-        examSlug: tg.exam_slug,
-        subjectSlug: tg.subject_slug,
-        targetDate: tg.target_date,
-        targetType: tg.target_type,
-        status: tg.status,
-      })),
-    };
+    return { tasks, targets };
   }
 
   const db = loadDevDb();
@@ -715,7 +613,7 @@ export async function createPreparationTask(userId, task) {
   if (!task.title?.trim()) throw new Error('Task title is required.');
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    return query(supabase
       .from('preparation_tasks')
       .insert({
         user_id: userId,
@@ -727,13 +625,10 @@ export async function createPreparationTask(userId, task) {
         recorded_minutes: 0,
         status: 'pending',
         task_date: task.taskDate || getTodayIsoDate(),
-        is_public: false,
+        is_public: task.isPublic === true,
       })
       .select()
-      .single();
-    if (error) throw new Error(error.message);
-    return { ...task, id: data.id, userId, taskDate: data.task_date, status: data.status,
-      recordedMinutes: data.recorded_minutes, plannedMinutes: data.planned_minutes, isPublic: false };
+      .single());
   }
 
   const db = loadDevDb();
@@ -764,12 +659,8 @@ export async function updatePreparationTask(userId, taskId, patch) {
     if (patch.recordedMinutes !== undefined) updatePayload.recorded_minutes = patch.recordedMinutes;
     if (patch.notes !== undefined) updatePayload.notes = patch.notes;
     if (patch.isPublic !== undefined) updatePayload.is_public = patch.isPublic;
-    const { error } = await supabase
-      .from('preparation_tasks')
-      .update(updatePayload)
-      .eq('id', taskId)
-      .eq('user_id', userId);
-    if (error) throw new Error(error.message);
+    await query(supabase.from('preparation_tasks').update(updatePayload)
+      .eq('id', taskId).eq('user_id', userId).select('id').single());
     return true;
   }
 
@@ -778,7 +669,9 @@ export async function updatePreparationTask(userId, taskId, patch) {
   if (!task || task.userId !== userId) {
     throw new Error('Authorization denied: cannot modify another user’s task.');
   }
-  Object.assign(task, patch);
+  for (const key of ['status', 'recordedMinutes', 'notes', 'isPublic']) {
+    if (patch[key] !== undefined) task[key] = patch[key];
+  }
   saveDevDb(db);
   return task;
 }
@@ -790,7 +683,7 @@ export async function createPreparationTarget(userId, target) {
   }
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    return query(supabase
       .from('preparation_targets')
       .insert({
         user_id: userId,
@@ -801,9 +694,7 @@ export async function createPreparationTarget(userId, target) {
         target_type: target.targetType || 'syllabus',
       })
       .select()
-      .single();
-    if (error) throw new Error(error.message);
-    return { ...target, id: data.id, userId, targetDate: data.target_date, status: data.status };
+      .single());
   }
 
   const db = loadDevDb();
@@ -826,70 +717,28 @@ export async function createPreparationTarget(userId, target) {
 // CROW Academies & Academy Account Foundation
 // ---------------------------------------------------------------------------
 
-export async function listInstitutes({ includeUnverifiedForUserId = null } = {}) {
+export async function listInstitutes() {
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase.from('institutes').select('*').order('created_at', { ascending: false });
-    return (data || []).map((i) => ({
-      id: i.id,
-      slug: i.slug,
-      name: i.name,
-      officialEmail: i.official_email,
-      officialPhone: i.official_phone,
-      description: i.description,
-      examCategories: i.exam_categories,
-      teachingLanguages: i.teaching_languages,
-      policiesSummary: i.policies_summary,
-      verificationStatus: i.verification_status,
-      verificationDocsMeta: i.verification_docs_meta || [],
-      createdBy: i.created_by,
-    }));
+    return rpc('crow_academies');
   }
 
   const db = loadDevDb();
-  return db.institutes.filter((inst) => {
-    if (inst.verificationStatus === 'verified') return true;
-    if (!includeUnverifiedForUserId) return true; // In Phase 1 discovery, pending dev seeds are visibly labeled 'pending'
-    return true;
-  });
+  const viewer = (await getCurrentSession())?.user.id;
+  return db.institutes.filter(inst => inst.verificationStatus === 'verified' ||
+    inst.isDevSeed || db.instituteMembers.some(m => m.instituteId === inst.id &&
+      m.userId === viewer && m.status === 'active'));
 }
 
 export async function getInstituteBySlug(slug) {
   const db = !isSupabaseConfigured ? loadDevDb() : null;
   if (isSupabaseConfigured && supabase) {
-    const { data: inst } = await supabase.from('institutes').select('*').eq('slug', slug).maybeSingle();
-    if (!inst) return null;
-    const { data: members } = await supabase
-      .from('institute_members')
-      .select('*, profiles(full_name, email)')
-      .eq('institute_id', inst.id)
-      .eq('status', 'active');
-    return {
-      institute: {
-        id: inst.id,
-        slug: inst.slug,
-        name: inst.name,
-        officialEmail: inst.official_email,
-        officialPhone: inst.official_phone,
-        description: inst.description,
-        examCategories: inst.exam_categories,
-        teachingLanguages: inst.teaching_languages,
-        policiesSummary: inst.policies_summary,
-        verificationStatus: inst.verification_status,
-        createdBy: inst.created_by,
-      },
-      faculty: (members || []).map((m) => ({
-        id: m.id,
-        userId: m.user_id,
-        fullName: m.profiles?.full_name || 'Faculty Member',
-        memberRole: m.member_role,
-        assignedSubjects: m.assigned_subjects,
-        assignedBatches: m.assigned_batches,
-        status: m.status,
-      })),
-    };
+    const [row] = await rpc('crow_academies', { lookup: slug });
+    if (!row) return null;
+    const { faculty, ...institute } = row;
+    return { institute, faculty };
   }
 
-  const inst = db.institutes.find((i) => i.slug === slug || i.id === slug);
+  const inst = (await listInstitutes()).find((i) => i.slug === slug || i.id === slug);
   if (!inst) return null;
   const faculty = db.instituteMembers.filter(
     (m) => m.instituteId === inst.id && m.status === 'active'
@@ -906,41 +755,11 @@ export async function createInstituteOnboarding(userId, payload) {
   const slug = slugify(payload.name);
 
   if (isSupabaseConfigured && supabase) {
-    const { data: inst, error } = await supabase
-      .from('institutes')
-      .insert({
-        slug,
-        name: payload.name.trim(),
-        official_email: payload.officialEmail.trim(),
-        official_phone: payload.officialPhone || '',
-        description: payload.description || '',
-        exam_categories: payload.examCategories || [],
-        teaching_languages: payload.teachingLanguages || ['en'],
-        policies_summary: payload.policiesSummary || '',
-        verification_status: 'pending',
-        verification_docs_meta: payload.verificationDocName
-          ? [{ label: 'Verification Document', fileName: payload.verificationDocName, status: 'pending' }]
-          : [],
-        created_by: userId,
-      })
-      .select()
-      .single();
-    if (error) throw new Error(error.message);
-
-    await supabase.from('institute_members').insert({
-      institute_id: inst.id,
-      user_id: userId,
-      member_role: 'institute_admin',
-      assigned_subjects: [],
-      assigned_batches: [],
-      status: 'active',
-      invited_by: userId,
-    });
-    return inst;
+    return rpc('crow_create_institute', { payload: { ...payload, slug } });
   }
 
   const db = loadDevDb();
-  const user = db.users.find((u) => u.id === userId && u.accountStatus !== 'deleted');
+  const user = db.users.find((u) => u.id === userId && u.accountStatus === 'active');
   if (!user) throw new Error('User not found.');
 
   const uniqueSlug = db.institutes.some((i) => i.slug === slug)
@@ -985,6 +804,8 @@ export async function createInstituteOnboarding(userId, payload) {
 
   if (payload.initialFacultyEmail?.trim()) {
     db.instituteMembers.push({
+      invitedBy: userId,
+      expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
       id: `dev-mem-fac-${Date.now()}`,
       instituteId: newInst.id,
       userId: `invited-${Date.now()}`,
@@ -1007,24 +828,12 @@ export async function getUserAcademyMemberships(userId) {
   if (!userId) return [];
 
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase
-      .from('institute_members')
-      .select('*, institutes(*)')
-      .eq('user_id', userId)
-      .neq('status', 'revoked');
-    return (data || []).map((m) => ({
-      membershipId: m.id,
-      memberRole: m.member_role,
-      assignedSubjects: m.assigned_subjects,
-      assignedBatches: m.assigned_batches,
-      status: m.status,
-      institute: m.institutes,
-    }));
+    return rpc('crow_memberships');
   }
 
   const db = loadDevDb();
   return db.instituteMembers
-    .filter((m) => m.userId === userId && m.status !== 'revoked')
+    .filter((m) => m.userId === userId && m.status === 'active')
     .map((m) => ({
       membershipId: m.id,
       memberRole: m.memberRole,
@@ -1046,14 +855,15 @@ export async function getAcademyDashboardForUser(userId, instituteId) {
     );
     const user = db.users.find((u) => u.id === userId);
     const isPlatformAdmin = user?.roles?.includes('platform_admin');
-    if (!membership && !isPlatformAdmin) {
+    if (user?.accountStatus !== 'active' || (!membership && !isPlatformAdmin)) {
       throw new Error('403 Forbidden: You are not an active member of this institute.');
     }
     const institute = db.institutes.find((i) => i.id === instituteId);
     if (!institute) throw new Error('Institute not found.');
 
     const isAdmin = isPlatformAdmin || membership.memberRole === 'institute_admin';
-    const allMembers = db.instituteMembers.filter((m) => m.instituteId === instituteId);
+    const allMembers = db.instituteMembers.filter(m => m.instituteId === instituteId &&
+      (m.status === 'active' || (m.status === 'invited' && Date.parse(m.expiresAt) > Date.now())));
 
     // Least-privilege scoping: faculty only see their own assignment record, never full admin roster controls
     return {
@@ -1064,20 +874,7 @@ export async function getAcademyDashboardForUser(userId, instituteId) {
     };
   }
 
-  const { data: inst } = await supabase.from('institutes').select('*').eq('id', instituteId).single();
-  const { data: members } = await supabase
-    .from('institute_members')
-    .select('*')
-    .eq('institute_id', instituteId);
-  const viewerMember = (members || []).find((m) => m.user_id === userId && m.status === 'active');
-  if (!viewerMember) throw new Error('403 Forbidden: Not an active member of this institute.');
-  const isAdmin = viewerMember.member_role === 'institute_admin';
-  return {
-    institute: inst,
-    viewerRole: viewerMember.member_role,
-    canManageInstitute: isAdmin,
-    members: isAdmin ? members : [viewerMember],
-  };
+  return rpc('crow_dashboard', { academy: instituteId });
 }
 
 export async function inviteInstituteFaculty(actorUserId, instituteId, invite) {
@@ -1086,7 +883,11 @@ export async function inviteInstituteFaculty(actorUserId, instituteId, invite) {
     throw new Error('Faculty name and email are required.');
   }
 
-  if (!isSupabaseConfigured) {
+  if (invite.memberRole && !['institute_faculty','institute_admin'].includes(invite.memberRole)) {
+    throw new Error('Invalid membership role.');
+  }
+  if (isSupabaseConfigured) return rpc('crow_invite', { academy: instituteId, payload: invite });
+  {
     const db = loadDevDb();
     const actorMembership = db.instituteMembers.find(
       (m) =>
@@ -1096,7 +897,7 @@ export async function inviteInstituteFaculty(actorUserId, instituteId, invite) {
         m.status === 'active'
     );
     const actorUser = db.users.find((u) => u.id === actorUserId);
-    if (!actorMembership && !actorUser?.roles?.includes('platform_admin')) {
+    if (!actorMembership || actorUser?.accountStatus !== 'active') {
       throw new Error('403 Forbidden: Only an active Institute Administrator can invite faculty.');
     }
 
@@ -1106,28 +907,64 @@ export async function inviteInstituteFaculty(actorUserId, instituteId, invite) {
       (u) => u.email.toLowerCase() === invite.email.trim().toLowerCase()
     );
 
+    if (targetUser && db.instituteMembers.some(m => m.instituteId === instituteId &&
+        m.userId === targetUser.id && m.status === 'active')) throw new Error('Already an active member.');
+    for (const previous of db.instituteMembers) {
+      if (previous.instituteId === instituteId && previous.status === 'invited' &&
+          previous.email.toLowerCase() === invite.email.trim().toLowerCase()) previous.status = 'revoked';
+    }
     const newMember = {
-      id: `dev-mem-${Date.now()}`,
+      id: crypto.randomUUID(),
       instituteId,
-      userId: targetUser ? targetUser.id : `invited-${Date.now()}`,
+      invitedBy: actorUserId,
+      expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+      userId: null,
       fullName: invite.fullName.trim(),
       email: invite.email.trim().toLowerCase(),
       memberRole,
       assignedSubjects: invite.assignedSubjects || [],
       assignedBatches: invite.assignedBatches || ['Default-Batch'],
-      status: targetUser ? 'active' : 'invited',
+      status: 'invited',
       qualifications: (invite.qualifications || '').trim(),
       experienceYears: Number(invite.experienceYears) || 0,
     };
-    if (targetUser && !targetUser.roles.includes(memberRole)) {
-      targetUser.roles.push(memberRole);
-    }
+
     db.instituteMembers.push(newMember);
     saveDevDb(db);
     return newMember;
   }
 
-  throw new Error('Supabase faculty invite requires Edge Function email dispatch.');
+}
+
+function eligibleInvites(db, user) {
+  if (!user?.emailVerified || user.accountStatus !== 'active') return [];
+  return db.instituteMembers.filter(m => m.status === 'invited' && Date.parse(m.expiresAt) > Date.now()
+    && m.email.toLowerCase() === user.email.toLowerCase()
+    && db.users.some(u => u.id === m.invitedBy && u.accountStatus === 'active')
+    && db.instituteMembers.some(a => a.instituteId === m.instituteId && a.userId === m.invitedBy
+      && a.memberRole === 'institute_admin' && a.status === 'active'));
+}
+
+export async function listAcademyInvitations() {
+  if (isSupabaseConfigured) return rpc('crow_invitations');
+  const { user } = (await getCurrentSession()) || {};
+  const db = loadDevDb();
+  return eligibleInvites(db, user).map(m => ({
+    ...m, name: db.institutes.find(i => i.id === m.instituteId)?.name,
+  }));
+}
+
+export async function acceptAcademyInvitation(invitation) {
+  if (isSupabaseConfigured) return rpc('crow_accept', { invitation });
+  const session = await getCurrentSession();
+  const db = loadDevDb();
+  const user = db.users.find(u => u.id === session?.user.id);
+  const member = eligibleInvites(db, user).find(m => m.id === invitation);
+  if (!member) throw new Error('Invitation unavailable.');
+  member.userId = user.id;
+  member.status = 'active';
+  if (!user.roles.includes(member.memberRole)) user.roles.push(member.memberRole);
+  saveDevDb(db);
 }
 
 // ---------------------------------------------------------------------------
@@ -1137,21 +974,8 @@ export async function inviteInstituteFaculty(actorUserId, instituteId, invite) {
 export async function listNotifications(userId) {
   if (!userId) return [];
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase
-      .from('notifications')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false });
-    return (data || []).map((n) => ({
-      id: n.id,
-      userId: n.user_id,
-      category: n.category,
-      title: n.title,
-      body: n.body,
-      actionUrl: n.action_url,
-      isRead: n.is_read,
-      createdAt: n.created_at,
-    }));
+    return query(supabase.from('notifications').select('*').eq('user_id', userId)
+      .order('created_at', { ascending: false }));
   }
   const db = loadDevDb();
   return db.notifications.filter((n) => n.userId === userId);
@@ -1160,11 +984,8 @@ export async function listNotifications(userId) {
 export async function markNotificationRead(userId, notificationId) {
   if (!userId) return;
   if (isSupabaseConfigured && supabase) {
-    await supabase
-      .from('notifications')
-      .update({ is_read: true })
-      .eq('id', notificationId)
-      .eq('user_id', userId);
+    await query(supabase.from('notifications').update({ is_read: true })
+      .eq('id', notificationId).eq('user_id', userId).select('id').single());
     return;
   }
   const db = loadDevDb();

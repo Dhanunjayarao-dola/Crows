@@ -39,7 +39,7 @@ import {
 } from '../../components/ui/Primitives';
 
 export function CreatorOnboardingPage() {
-  const { user, refreshSession, hasRole, backendStatus } = useAuth();
+  const { user, refreshSession, hasRole } = useAuth();
   const navigate = useNavigate();
 
   const [displayHandle, setDisplayHandle] = useState('');
@@ -67,7 +67,7 @@ export function CreatorOnboardingPage() {
       setPreparationInterests(existing.preparationInterests || []);
       setPreparationMode(existing.preparationMode || 'private');
       setVerificationNotes(existing.verificationNotes || '');
-    });
+    }).catch(err => setError(err.message));
   }, [user?.id]);
 
   function toggleItem(setter, value) {
@@ -257,7 +257,7 @@ export function CreatorOnboardingPage() {
 
             <button
               type="button"
-              disabled={backendStatus.isLiveBackend}
+
               onClick={() => setPreparationMode('public')}
               aria-pressed={preparationMode === 'public'}
               className={`rounded-md border p-3.5 text-left cursor-pointer ${
@@ -271,7 +271,7 @@ export function CreatorOnboardingPage() {
                 Public Mode
               </div>
               <p className="mt-1 text-[11px] text-[var(--crow-text-secondary)]">
-                {backendStatus.isLiveBackend ? 'Sharing is paused pending database privacy review.' : 'Preview selected tasks on your local creator profile.'}
+                Only selected tasks appear on your profile. Notes remain private.
               </p>
             </button>
           </div>
@@ -307,6 +307,7 @@ export function CreatorSpacePage() {
   const [prepData, setPrepData] = useState({ tasks: [], targets: [] });
   const [loading, setLoading] = useState(true);
   const [modeSaving, setModeSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -321,8 +322,10 @@ export function CreatorSpacePage() {
         if (!active) return;
         setCreator(cp);
         setPrepData(prep);
+      } catch (err) {
+        if (active) setError(err.message);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     load();
@@ -332,6 +335,7 @@ export function CreatorSpacePage() {
   }, [user?.id]);
 
   if (loading) return <LoadingState label="Loading Creator Space..." />;
+  if (error && !creator) return <Alert tone="error">{error}</Alert>;
 
   if (!hasRole('individual_creator') || !creator) {
     return (
@@ -350,9 +354,12 @@ export function CreatorSpacePage() {
 
   async function handleModeSwitch(nextMode) {
     setModeSaving(true);
+    setError('');
     try {
       await updateCreatorPreparationMode(user.id, nextMode);
       setCreator((prev) => ({ ...prev, preparationMode: nextMode }));
+    } catch (err) {
+      setError(err.message);
     } finally {
       setModeSaving(false);
     }
@@ -404,7 +411,7 @@ export function CreatorSpacePage() {
             </button>
             <button
               type="button"
-              disabled={modeSaving || backendStatus.isLiveBackend}
+              disabled={modeSaving}
                 aria-pressed={creator.preparationMode === 'public'}
               onClick={() => handleModeSwitch('public')}
               className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium cursor-pointer ${
@@ -432,12 +439,11 @@ export function CreatorSpacePage() {
         </div>
       </div>
 
+      {error && <Alert tone="error">{error}</Alert>}
       <p className="text-sm text-[var(--crow-text-secondary)]">
-        {backendStatus.isLiveBackend
-          ? 'Public task previews are paused pending database privacy review. Use Private Mode to restrict existing shares.'
-          : creator.preparationMode === 'private'
-            ? 'Private mode · Your study log is hidden from other sample accounts.'
-            : 'Local preview · Only tasks marked for sharing appear on your profile.'}
+        {creator.preparationMode === 'private'
+          ? 'Private mode · Your selected tasks are hidden until you switch back to public.'
+          : 'Public mode · Only selected tasks appear. Your notes stay private.'}
       </p>
 
       {/* Primary Creator Workspace Grid */}
@@ -597,17 +603,21 @@ export function CreatorAnalyticsPage() {
 
 export function CreatorPublicProfilePage() {
   const { handle } = useParams();
-  const { user, backendStatus } = useAuth();
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
+    setData(null);
     getCreatorPublicView(handle, user?.id)
       .then((res) => {
         if (active) setData(res);
       })
+      .catch(err => { if (active) setError(err.message); })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -617,6 +627,7 @@ export function CreatorPublicProfilePage() {
   }, [handle, user?.id]);
 
   if (loading) return <LoadingState label="Loading creator profile..." />;
+  if (error) return <Alert tone="error">{error}</Alert>;
   if (!data) {
     return (
       <EmptyState
@@ -696,9 +707,7 @@ export function CreatorPublicProfilePage() {
           </Badge>
         </div>
 
-        {backendStatus.isLiveBackend ? (
-          <p>Preparation sharing is paused pending privacy review.</p>
-        ) : creator.preparationMode === 'private' || !preparationVisible ? (
+        {creator.preparationMode === 'private' || !preparationVisible ? (
           <Alert tone="info" title="Private Preparation Mode">
             <Lock className="h-3.5 w-3.5" /> No preparation records are shown here.
           </Alert>

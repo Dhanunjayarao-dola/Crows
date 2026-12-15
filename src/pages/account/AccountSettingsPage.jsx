@@ -164,8 +164,12 @@ export function AccountSettingsPage() {
             variant="secondary"
             size="sm"
             onClick={async () => {
-              await logout();
-              navigate('/login');
+              try {
+                await logout();
+                navigate('/login');
+              } catch (err) {
+                setError(err.message);
+              }
             }}
           >
             Sign Out of Session
@@ -176,11 +180,13 @@ export function AccountSettingsPage() {
       <Card className="border-[var(--crow-error)]/40 space-y-3">
         <h2 className="text-base font-semibold text-[var(--crow-error)]">Delete Account</h2>
         <p className="text-xs text-[var(--crow-text-secondary)]">
-          Permanently remove your profile, preparation tasks, and creator record from this workspace. This action cannot be undone.
+            {backendStatus.isLiveBackend
+              ? 'Request deletion and suspend access immediately. Records remain pending administrative review. No automatic purge is scheduled.'
+              : 'Remove this fictional account and its preparation records from local development storage.'}
         </p>
         <Button variant="danger" size="sm" onClick={() => setDeleteModalOpen(true)}>
           <Trash2 className="h-3.5 w-3.5" />
-          Delete My Account
+            {backendStatus.isLiveBackend ? 'Request account deletion' : 'Delete My Account'}
         </Button>
       </Card>
 
@@ -194,7 +200,7 @@ export function AccountSettingsPage() {
               Cancel
             </Button>
             <Button variant="danger" loading={deleting} onClick={handleDelete}>
-              Confirm Permanent Deletion
+                {backendStatus.isLiveBackend ? 'Confirm deletion request' : 'Confirm local deletion'}
             </Button>
           </>
         }
