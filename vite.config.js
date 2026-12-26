@@ -15,7 +15,7 @@ export default defineConfig(({ mode, command }) => ({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    strictPort: false,
+    strictPort: true,
   },
   test: {
     environment: 'jsdom',

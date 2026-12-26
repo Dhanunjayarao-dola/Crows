@@ -180,7 +180,10 @@ export async function registerWithEmail({ email, password, fullName }) {
     const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password,
-      options: { data: { full_name: fullName || '' } },
+      options: {
+        emailRedirectTo: new URL('/', window.location.origin).href,
+        data: { full_name: fullName || '' },
+      },
     });
     if (error) throw new Error('Registration failed. Check your details and try again.');
     return {
@@ -197,7 +200,7 @@ export async function registerWithEmail({ email, password, fullName }) {
   }
 
   const newUserId = `dev-user-${Date.now()}`;
-  const verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+  const verificationCode = String(Math.floor(10000000 + Math.random() * 90000000));
   const newUser = {
     id: newUserId,
     email: cleanEmail,
@@ -336,7 +339,7 @@ export async function requestPasswordReset(email) {
 
   if (isSupabaseConfigured && supabase) {
     const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: new URL('/reset-password', window.location.origin).href,
     });
     if (error) throw new Error('Recovery email request failed. Please retry.');
     return { sent: true, devResetToken: null };

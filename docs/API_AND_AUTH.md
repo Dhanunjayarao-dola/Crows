@@ -2,13 +2,16 @@
 
 ## Phase 1B verification boundary
 
-The following describes the intended contract after migration 002. The SQL suite has not run. No remote policies were changed. Local browser data is fictional and editable, so local tests cannot certify database authorization.
+The contract below was checked on the isolated hosted development project in Phase 1C. The rollback-only PostgreSQL suite passed 54/54 assertions, and real authenticated HTTP checks covered two-account isolation, creator privacy, academy scope and invitation handling. Local browser data remains fictional and editable and cannot certify authorization.
 
 ## Authentication and access
 
 - The signup trigger creates a student profile. Enable email confirmation and configure a signup email template containing the Supabase OTP. Google sign-in also requires a configured provider and the browser flag.
 - The provider handles initial session, sign-in, sign-out, refresh and recovery events. It checks the Auth identity and reads the active profile, roles and current memberships. Focus, expiry and one-minute refreshes recheck access. Generations prevent old requests restoring a user after logout. A failed check clears protected UI. Database authorization applies independently to each new request.
 - Recovery uses the Supabase email link returning to `/reset-password`. Only the SDK recovery event for the matching session opens the live change form. A successful update signs out the local session. The development token form is simulated. The recovery screen is a UI boundary, not a separate authorization mechanism for Supabase Auth.
+- The development Site URL is `http://localhost:5173/`, with that URL and `http://localhost:5173/reset-password` allowlisted. Signup returns to the root and recovery to the reset route. A failed verification returned HTTP 403 with “One-time token not found”. A later fresh link reached the update form, the update returned 200, the new password logged in with 200 and the old password was rejected with 400. The cause of the earlier token failure was not established.
+- The built-in Supabase mail provider is limited to organization members and two emails per hour per project on the documented default. Signup and recovery share the quota. Delivery is best effort. Use only controlled eligible identities for this development project. Production delivery needs separately approved SMTP or a Send Email hook. See [email delivery](https://supabase.com/docs/guides/auth/auth-smtp) and [rate limits](https://supabase.com/docs/guides/auth/rate-limits).
+- Session restoration and normal login were observed. Automatic refresh near expiry is still pending independent verification. Do not force refresh to claim a pass.
 - Anonymous clients receive no privileges on CROW tables or application RPCs. The actor check requires a confirmed, non-anonymous, active account without a current Auth ban. Service credentials and privileged operator access belong outside the browser.
 
 ## Database contract

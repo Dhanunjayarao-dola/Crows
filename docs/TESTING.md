@@ -32,7 +32,7 @@ Run `npm.cmd test` for the original 21 regressions plus 20 Phase 1B cases. Vites
 
 Build with `npm.cmd run build`. With no backend values, verify the configuration error instead of a sample login. Separately build with a synthetic HTTPS origin and a synthetic publishable key, and a noncredential marker in an unrelated environment variable. Verify the resulting JS includes the application RPCs and excludes the marker and sample accounts. This is a bundle check only.
 
-### Local database integration suite — prepared, unexecuted
+### Database integration suite
 
 Use a disposable local Supabase database with standard `auth` and API roles. Follow [migration order](ARCHITECTURE.md) and verify that the connection is local. Use a migration-owner session able to set local roles. For example, with an existing authorized local Postgres service alias and local authentication configured:
 
@@ -40,11 +40,19 @@ Use a disposable local Supabase database with standard `auth` and API roles. Fol
 psql -X -v ON_ERROR_STOP=1 -d "service=crow_local" -f supabase/tests/phase1b.sql
 ```
 
-Never point this fixture suite at a remote project. The script inserts four fictional Auth fixtures in a transaction, switches between anonymous and authenticated roles and sets transaction-local identity claims. It checks denied reads and writes, role and verification protections, isolated public fields, future and private records, creator mode changes, transactional bootstrap and rollback, unrelated administrators, recipient binding, expiry, reuse, faculty assignments, revocation, suspension and pending deletion. Success requires exit code zero and final ROLLBACK. On failure terminate the isolated session to abort the transaction. Do not reset existing databases.
+### Isolated hosted development alternative
 
-### Phase 1C acceptance still needed
+1. Match the dashboard organization, project name, region and reference against the approved development target and local URL. Never use production or a shared database. Run only `supabase/tests/phase1c_preflight.sql` before migrations. Review any false or null flag, enabled event triggers (including automatic RLS), Auth hooks and external webhooks. Stop on conflicts. Do not clear existing data.
+2. Obtain explicit migration approval. Apply 001 then 002 as one transaction on a fresh target, using a single outer BEGIN and the final COMMIT of 002. Review effective grants before testing. Keep crow_private outside exposed API schemas. Seed reference data separately with approval.
+3. With separate fixture approval, before registrations, use a fresh postgres SQL Editor session with no other writers or external side effects. Run all of `supabase/tests/phase1b.sql` as one batch, never a selection. Guards check for existing users, institutes and unexpected triggers. Rollback cannot undo external calls. Never remove guards to force a pass.
+4. Four fictional Auth rows exercise transaction-local claims under anon and authenticated roles, including privacy, escalation, onboarding, invitations and account restrictions. Require no errors, ROLLBACK and fixtures_absent=true. On error roll back or close the session and run only the final read-only postcondition in a fresh session. Investigate any residue without deleting records. These checks cannot establish HTTP token behavior or concurrent acceptance.
 
-- Execute the SQL suite. Inspect effective ACLs for inherited grants and check PostgREST and any enabled GraphQL routes with separate real sessions. Compare the exact returned field lists.
-- Exercise simultaneous invitation acceptance in independent sessions. Verify one membership, one audit event, one failure and no remaining invitation. Check expiry, reissue, membership revocation and switching institutes.
-- Test confirmed signup, OAuth if enabled, recovery links including expired links, cross-tab sign-out, suspended sessions and pending deletion against a configured test project. Confirm no unintended purge and no notes or hidden records in public responses.
-- Validate migration recovery on a disposable copy and check authenticated role switching and historical preparation data before release.
+### Phase 1C closure results
+
+- The approved empty-database PostgreSQL suite passed 54/54 with rollback verified. It is intentionally guarded against occupied databases. Do not rerun it on the current hosted project.
+- Two real authenticated sessions passed 23 HTTP assertions covering student isolation, creator activation and privacy, scoped academy access, invitation recipient restrictions and concurrent redemption. Separate scoped test fixtures confirmed revocation and expired invitation denial with HTTP 403. These HTTP checks supplemented the PostgreSQL role tests.
+- The read-only `supabase/tests/phase1c_closure_readonly.sql` checks structural privileges, RLS, RPC restrictions and the 63 taxonomy records. It also returns aggregate counts and migration-history presence. It does not compare full policy expressions or prove all application behavior.
+- The final `npm.cmd test` passed 44 tests across six files. `npm.cmd run build` succeeded with a 680.39 kB JavaScript chunk warning. In-memory production builds with synthetic configured, missing and privileged-key inputs confirmed the expected modes, configuration error, and absence of the checked sample and unrelated-secret markers.
+- Signup, login, logout, restoration and password recovery were observed in the hosted development environment. The first recovery link failed with HTTP 403; a fresh link succeeded. Automatic token refresh near expiration remains pending independent verification. No forced refresh was used. OAuth remains unverified when unconfigured.
+- The built-in email provider is restricted to organization members and two emails per hour per project by default. Allow the shared quota to clear and use the newest link once. Do not disable confirmation or add accounts to bypass limits.
+- Desktop Home, preparation, creator and academy navigation were reviewed. Live Home has a Phase 3 placeholder until publishing is implemented. Test records are preserved as documented in [development status](../DEVELOPMENT_STATUS.md).

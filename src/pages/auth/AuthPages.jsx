@@ -43,6 +43,10 @@ export function LoginPage() {
       }
     } catch (err) {
       if (err.code === 'EMAIL_NOT_VERIFIED') {
+        if (backendStatus.isLiveBackend) {
+          setError('Open the confirmation link in your email, then sign in again.');
+          return;
+        }
         setPendingVerifyEmail(email);
         setDevCodeHint(err.devVerificationCode || '');
       }
@@ -157,7 +161,7 @@ export function LoginPage() {
                 label="Verification Code"
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(e.target.value)}
-                placeholder="6-digit code"
+                placeholder={devCodeHint?.length === 6 ? '6-digit code' : '8-digit code'}
                 required
               />
               <div className="flex items-center gap-2">
@@ -260,6 +264,7 @@ export function RegisterPage() {
     try {
       const res = await register({ email, password, fullName });
       if (res.requiresVerification) {
+        setPassword('');
         setDevCodeHint(res.devVerificationCode || '');
         setStep('verify');
       } else {
@@ -297,7 +302,9 @@ export function RegisterPage() {
           <p className="mt-1 text-xs text-[var(--crow-text-secondary)]">
             {step === 'form'
               ? 'One account lets you prepare as a student and optionally teach as an Individual Creator.'
-              : `Enter the verification code sent to ${email}.`}
+              : backendStatus.isLiveBackend
+                ? `Check the inbox for ${email}.`
+                : 'Enter the development verification code below.'}
           </p>
         </div>
 
@@ -324,6 +331,7 @@ export function RegisterPage() {
             />
             <Input
               id="reg-password"
+              minLength={8}
               label="Password"
               type="password"
               value={password}
@@ -341,15 +349,21 @@ export function RegisterPage() {
               </Link>
             </p>
           </form>
+        ) : backendStatus.isLiveBackend ? (
+          <div className="space-y-4" role="status">
+            <Alert tone="info" title="Confirm your email address">
+              Open the confirmation link in your email on this device to continue to CROW.
+              If you don’t see it, check your spam folder.
+            </Alert>
+            <Link to="/login" className="text-sm text-[var(--crow-accent)] hover:underline">
+              Already confirmed? Sign in
+            </Link>
+          </div>
         ) : (
           <form onSubmit={handleVerify} className="space-y-4">
-            {!backendStatus.isLiveBackend && devCodeHint ? (
+            {devCodeHint && (
               <Alert tone="info" title="Development Email Verification">
                 Verification code: <strong className="text-[var(--crow-text-primary)]">{devCodeHint}</strong>
-              </Alert>
-            ) : (
-              <Alert tone="info" title="Check your inbox">
-                Enter the verification token sent to your email address.
               </Alert>
             )}
             <Input
@@ -357,7 +371,7 @@ export function RegisterPage() {
               label="Verification Code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="6-digit code"
+              placeholder="8-digit code"
               required
             />
             <Button type="submit" loading={loading} className="w-full">

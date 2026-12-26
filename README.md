@@ -8,7 +8,7 @@ A desktop-first collective learning and preparation ecosystem for Indian competi
 
 ### Phase 1 (Foundation) Stack
 - **Frontend:** React 19, Vite, JavaScript, Tailwind CSS v4, React Router, TanStack Query, Lucide React
-- **Backend** — Supabase Auth and PostgreSQL. See [migration order and recovery](docs/ARCHITECTURE.md) before configuring an isolated project. Migration 002 requires database verification.
+- **Backend** — Supabase Auth and PostgreSQL. Phase 1C validated the isolated hosted development project. Its migrations were applied manually and migration tracking remains unreconciled. See [migration order and reconciliation](docs/ARCHITECTURE.md).
 - **Development** — Leave both Supabase settings blank for fictional browser accounts in local development. Production requires a Supabase URL and publishable or legacy anonymous key when building. Missing configuration shows an error. Never use a service-role or secret key in frontend settings.
 
 ### Local Setup & Commands
@@ -17,6 +17,8 @@ npm install
 npm run dev
 ```
 
+For hosted development, copy `.env.example` to the ignored `.env.local` and set the project URL and browser publishable (or legacy anon) key. Use `http://localhost:5173/` and `http://localhost:5173/reset-password` as the approved development Auth redirect URLs. Never put privileged keys in the browser configuration. Production configuration is supplied at build time and must be valid or the app displays a configuration error.
+
 Run tests and production build:
 ```powershell
 npm test
@@ -24,3 +26,5 @@ npm run build
 ```
 
 See [PRODUCT_SPEC.md](./PRODUCT_SPEC.md), [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md), and `docs/` for architecture, auth/RBAC, and testing details.
+
+Phase 1C automatic token refresh near expiration remains pending independent verification. Do not run the empty-database fixture suite against the occupied hosted development project.

@@ -23,6 +23,7 @@ describe('Authentication, Onboarding & Account Deletion', () => {
     });
     expect(reg.requiresVerification).toBe(true);
     expect(reg.devVerificationCode).toBeTruthy();
+    expect(reg.devVerificationCode).toMatch(/^\d{8}$/);
 
     // 2. Unverified user cannot log in
     await expect(

@@ -1,8 +1,8 @@
 # CROW Development Status
 
-**Current phase** — Phase 1B source changes prepared. Database execution and security acceptance outstanding.
+**Current phase** — Phase 1C conditionally accepted. Core security passed. Automatic token refresh remains pending independent verification.
 
-**Last updated** — 2026-12-15
+**Last updated** — 2026-12-26
 
 **Specification** — [V5.1](./PRODUCT_SPEC.md), based on revision `3d73e92`.
 
@@ -60,6 +60,17 @@
 - The original JPEG matches `3d73e92`. Migration 001, dependencies and product specification V5.1 remain unchanged.
 - `supabase/tests/phase1b.sql` was not executed. No suitable authorized local Supabase, PostgreSQL or container tooling was found. The SQL, effective privileges, live Auth, concurrency and PostgREST behavior remain unverified.
 
-## 6. Approval checkpoint
+## 6. Historical Phase 1B approval checkpoint
 
 Stop after Phase 1B. Phase 1C requires approval and an isolated test stack, configured Auth return URLs, verification and recovery email templates, public browser settings and a protected migration-owner connection. Review existing grants, memberships, legacy shared flags, verification decisions and recovery procedures before any rollout. Remote migration or deployment requires separate authorization.
+
+## 7. Phase 1C closure
+
+- Migrations 001 and 002 were applied manually to the isolated hosted development project. The taxonomy seed was applied separately. Migration tracking is absent and has not been repaired. See the approval-gated procedure in [architecture](docs/ARCHITECTURE.md).
+- The rollback-only PostgreSQL suite passed 54/54 and rollback was independently verified before registration. Real authenticated HTTP checks passed 23 assertions plus faculty revocation and expired invitation rejection (403). Browser workflows verified Creator Space and Academy Dashboard rendering.
+- The closure read-only query returned 9 exams, 10 subjects, 7 languages and 37 exam-subject mappings, with all expected keys and mappings matching. RLS was enabled on the expected tables, 10 public policies were present, restricted RPC grants passed, and the checked anonymous, sensitive-table, private-invite and protected-column privileges were denied. This is a structural snapshot, not a repeat of the full security suite.
+- Two confirmed Auth accounts and two profiles remain. The database contains three preparation tasks, one target, two test academies, one revoked test faculty membership and one expired test invitation. Preserve these records for development testing.
+- Password recovery succeeded after an earlier one-time-token failure. Auth logs showed update 200, logout 204, new-password login 200 and old-password rejection 400. Session restoration was observed. **Automatic token refresh near expiration remains pending independent verification.**
+- The final application suite passed 44/44 across six files. The production build succeeded with a Vite chunk-size warning. Isolated configured, unconfigured and privileged-key build checks confirmed fail-closed behavior and no checked sample-account or unrelated-secret markers.
+- Desktop review at 1440 × 900 covered Home, preparation, creator activation and academy navigation. Hosted Home displays the Phase 3 briefing placeholder until live publishing exists. The original logo matches the committed blob.
+- No migrations, seed operations, policy changes, commits, pushes or deployments were performed during closure. Phase 2 remains unauthorized.

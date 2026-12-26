@@ -45,6 +45,15 @@ function ProtectedRoute({ children }) {
   return <div key={user.id + (user.membershipScope || '')} className="contents">{children}</div>;
 }
 
+function HomeRoute() {
+  const { user, backendStatus } = useAuth();
+  // Signup confirmation returns to the allowlisted root after session restoration.
+  if (backendStatus.isLiveBackend && user?.onboardingCompleted === false) {
+    return <Navigate to="/onboarding" replace />;
+  }
+  return <StudentHomePage />;
+}
+
 function CreatorRoute({ children }) {
   const { hasRole } = useAuth();
   return hasRole('individual_creator') ? children : <Navigate to="/creator/onboarding" replace />;
@@ -68,7 +77,7 @@ export function CrowRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<StudentHomePage />} />
+        <Route index element={<HomeRoute />} />
         <Route path="/onboarding" element={<StudentOnboardingPage />} />
         <Route path="/preparation" element={<MyPreparationPage />} />
 

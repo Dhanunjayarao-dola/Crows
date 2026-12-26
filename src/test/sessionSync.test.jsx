@@ -1,8 +1,11 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '../context/ThemeContext';
+import { RegisterPage, LoginPage } from '../pages/auth/AuthPages';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import {
-  getCurrentSession, completePasswordReset, updatePreparationTask, getCreatorPublicView,
+  getCurrentSession, completePasswordReset, requestPasswordReset, updatePreparationTask, getCreatorPublicView,
   deleteOwnAccount, createInstituteOnboarding, getAcademyDashboardForUser,
 } from '../lib/dataAdapter';
 
@@ -10,6 +13,7 @@ const backend = vi.hoisted(() => ({
   auth: {
     onAuthStateChange: vi.fn(), getSession: vi.fn(), getUser: vi.fn(),
     signOut: vi.fn(), updateUser: vi.fn(),
+    signUp: vi.fn(), signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(),
   },
   from: vi.fn(), rpc: vi.fn(),
 }));
@@ -46,6 +50,41 @@ beforeEach(() => {
     return chain;
   });
   backend.rpc.mockResolvedValue({ data: [] });
+});
+
+function renderSignedOut(page) {
+  backend.auth.getSession.mockResolvedValue({ data: { session: null } });
+  render(<MemoryRouter><ThemeProvider><AuthProvider>{page}</AuthProvider></ThemeProvider></MemoryRouter>);
+  fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: session.user.email } });
+}
+
+it('requests a root signup callback and offers link-only confirmation', async () => {
+  backend.auth.signUp.mockResolvedValueOnce({ data: { user: session.user, session: null } });
+  renderSignedOut(<RegisterPage />);
+  fireEvent.change(screen.getByLabelText(/Full Name/), { target: { value: 'Example' } });
+  fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: 'test-only' } });
+  fireEvent.click(screen.getByRole('button', { name: /Register & Verify/ }));
+  await screen.findByText(/open the confirmation link/i);
+  expect(screen.queryByLabelText(/verification code/i)).toBeNull();
+  expect(backend.auth.signUp).toHaveBeenCalledWith(expect.objectContaining({
+    options: { emailRedirectTo: window.location.origin + '/', data: { full_name: 'Example' } },
+  }));
+});
+
+it('directs unconfirmed hosted logins to their email link', async () => {
+  backend.auth.signInWithPassword.mockResolvedValueOnce({ error: { code: 'email_not_confirmed' } });
+  renderSignedOut(<LoginPage />);
+  fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: 'test-only' } });
+  fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
+  await screen.findByText(/open the confirmation link/i);
+  expect(screen.queryByLabelText(/verification code/i)).toBeNull();
+});
+
+it('requests the explicit recovery callback', async () => {
+  backend.auth.resetPasswordForEmail.mockResolvedValueOnce({ error: null });
+  await requestPasswordReset(session.user.email);
+  expect(backend.auth.resetPasswordForEmail).toHaveBeenCalledWith(session.user.email,
+    { redirectTo: window.location.origin + '/reset-password' });
 });
 
 it('restores active sessions, tracks sign-out, sign-in, recovery and unsubscribe', async () => {
