@@ -1,9 +1,10 @@
-# CROW --- PRODUCT_SPEC.md --- V5.1 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.2 consolidated implementation specification
 
 ### Change history
 
 - V5.0 — Consolidated 38-section baseline.
 - V5.1 — 15 December 2026. Phase 1A revises §§7–10 and 35. Home leads with Daily Briefings. My Preparation owns personal study management. Creator Space retains preparation first and same-account activation. All later phase requirements remain in force.
+- V5.2 — Approved Daily Briefings direction. Clarifies §§8–9 and 35 with shared desktop and mobile viewing, educational recommendations, revision collections and study-duration boundaries. Video implementation remains scheduled for Phase 3.
 
 ### Phase 1B decisions pending
 
@@ -39,7 +40,7 @@ Persistent collapsible desktop sidebar: Home, Daily Briefings, Study Rooms, Hour
 
 ## 8. Student home and discovery
 
-Home leads with a shared discovery feed of approximately two-minute Daily Briefings from creators across the community, including creators the learner does not follow. Support exam, subject, topic and language discovery. Show creator identity, educational context, exam relevance, publication date and duration. Personalize by exams, subjects, interests and preparation while allowing cross-exam exploration. No engagement-first ranking. Secondary discovery includes active Study Rooms, upcoming Hourly Learning, academies, public questions, roadmaps, resources and recruitment updates.
+Home leads with a shared discovery feed of Daily Briefings up to two minutes long from creators across the community, including creators the learner does not follow. Support exam, subject, topic and language discovery. Show creator identity, educational context, exam relevance, publication date and duration. Prioritize exam, subject and educational relevance while allowing cross-exam exploration. No engagement-first ranking. Secondary discovery includes active Study Rooms, upcoming Hourly Learning, academies, public questions, roadmaps, resources and recruitment updates.
 
 My Preparation owns today's tasks, continuing study, targets, study duration, records and personal management. Exclude personal productivity panels from Home. Use Indian calendar dates for development while retaining support for future timezone selection.
 
@@ -47,7 +48,9 @@ My Preparation owns today's tasks, continuing study, targets, study duration, re
 
 Phase 1A provides a clearly labelled fictional development preview on Home. Watch, follow, save and share must indicate unavailability until implemented. Actual uploads, storage, playback and publishing remain Phase 3.
 
-Approximately two-minute daily creator videos: topics completed, subjects, PYQs, progress, tomorrow's plan, discoveries, short explanations, strategies and mistakes. Publishing inputs: video, title, description, exam, subject, topic, preparation date, optional linked calendar entry, captions/transcript, visibility, thumbnail. Upload progress, processing, preview, publish. Desktop discovery player with creator, context, tags, related briefings, date, save/follow/share/report/profile. Searchable and date-linked; circulate relevant briefings across learner discovery, not Instagram-style reels or vanity metrics.
+Daily creator videos up to two minutes: topics completed, subjects, PYQs, progress, tomorrow's plan, discoveries, short explanations, strategies and mistakes. Publishing inputs: video, title, description, exam, subject, topic, preparation date, optional linked calendar entry, captions/transcript, visibility, thumbnail. Upload progress, processing, preview, publish. Desktop discovery player with creator, context, tags, related briefings, date, save/follow/share/report/profile. Searchable and date-linked; circulate relevant briefings across learner discovery without vanity metrics.
+
+Daily Briefings supports educational short-form videos up to two minutes, including preparation updates, quick tricks, concept explanations, previous-year question (PYQ) solutions, revision tips and current affairs. Desktop retains a discovery grid and a dedicated video viewing experience. Mobile supports a full-screen vertical swipe feed, preferably using 9:16 videos. Both experiences share the same content, creator accounts and backend infrastructure. Recommendations prioritize exam, subject and educational relevance. Users can save briefings into subject-wise revision collections. Video scrolling time does not count toward actual study duration. Daily Briefings is the single module for these experiences. Do not introduce a separate Shorts module. Implementation remains scheduled for Phase 3.
 
 ## 10. Creator Space
 
@@ -155,7 +158,7 @@ Loading, empty, success, validation/network errors, permission denied, offline/d
 
 1.  Foundation: repository inspection, structure, approved logo/animation, design system, authentication, roles, navigation, student home, Creator Space, academy account foundation. Phase 1A covers discovery previews and interface alignment only. Stop for visual approval before Phase 1B backend and security work.
 2.  Preparation: calendar, roadmaps, timetables, targets, timer, library, PDF workspace.
-3.  Community: briefings, profiles, follows, Q&A, resource discovery, jobs, search foundation.
+3.  Community: Daily Briefings desktop discovery and viewing, mobile vertical swipe feed, subject-wise revision collections, profiles, follows, Q&A, resource discovery, jobs, search foundation. Video scrolling does not contribute to study duration. No separate Shorts module.
 4.  Live: Study Rooms, unified classroom, AV, screen sharing, whiteboard, presentations, permissions, attendance, recording.
 5.  Teaching: Hourly Learning, scheduling, capacity, academy courses/faculty/enrolments, assessments, discussions.
 6.  Monetization: Razorpay test, paid bookings/courses/resources, refunds, onboarding, settlements.

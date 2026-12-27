@@ -71,11 +71,17 @@ Vite loads and validates a narrow public configuration using `src/lib/runtimeCon
 
 ## Phase 1C manual migration history reconciliation
 
-The hosted development schema was applied manually. The read-only closure check found no `supabase_migrations.schema_migrations` relation. No tracking records were created. This does not prove the precise text of the applied scripts.
+The hosted development schema was applied manually. The read-only closure check initially found no `supabase_migrations.schema_migrations` relation. Structural equivalence was accepted by the project owner. The original permanent combined execution script was unavailable, so the exact executed text cannot be independently established. The taxonomy seed was executed separately and is not a migration history entry.
 
 1. Verify the project identity and obtain a protected backup. Preserve the SQL Editor execution evidence and the exact executed scripts. Compare them with `001_phase1_foundation.sql` and `002_phase1b_security.sql`, including any transaction wrappers. Review schema, functions, grants, policies, triggers and seed separately against the committed definitions. Stop if provenance or equivalence cannot be established.
 2. With separate approval for tracking changes, use an authorized Supabase CLI version and a separately prepared work directory linked to the verified development project. Confirm the CLI recognizes the existing `001` and `002` versions without renaming files. Inspect `supabase migration list` and the remote history. Do not run `db push`, reset or replay SQL.
 3. Only if both exact versions are proven applied and no conflicting history exists, use the CLI's documented `migration repair` with `--status applied` for those verified versions. This writes history without executing the migrations. Review the CLI's target and confirmation carefully. Stop on any version mismatch or unexpected row. Never mark an unverified version applied or reverted.
 4. Recheck the history and the read-only closure assertions. Record the actual execution time, operator, evidence and repair result. If evidence is incomplete, leave tracking absent and escalate for review.
 
-See the [Supabase migration CLI reference](https://supabase.com/docs/reference/cli/supabase-migration-repair). No repair is authorized or performed by this document.
+### Reconciliation outcome
+
+The authorized operator used the workspace-local Supabase CLI 3.8.0 against CROW Project (Ireland, project reference `afasykrqtgkhqofdmcpp`). The dashboard labels its branch production; the owner designated it as the hosted development environment. The CLI recognized the existing filenames without renaming and initially listed no remote versions. After read-only checks, `migration repair 001 002 --status applied` was run with the explicit project reference. The CLI reported both versions applied; a subsequent list showed 001/001 and 002/002 locally/remotely. No migration SQL or seed was replayed.
+
+Read-only checks at the December 27, 2026 verification checkpoint found 63 taxonomy records with expected keys and mappings, 10 public policies, enabled RLS, restricted RPCs and no checked prohibited privileges. Aggregate fingerprints of application records and security definitions matched before and after repair. These checks do not establish the exact historical script text or replace the previously performed behavioral security tests.
+
+See the [Supabase migration CLI reference](https://supabase.com/docs/reference/cli/supabase-migration-repair). Future history changes require separate approval.

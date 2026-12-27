@@ -66,7 +66,7 @@ Stop after Phase 1B. Phase 1C requires approval and an isolated test stack, conf
 
 ## 7. Phase 1C closure
 
-- Migrations 001 and 002 were applied manually to the isolated hosted development project. The taxonomy seed was applied separately. Migration tracking is absent and has not been repaired. See the approval-gated procedure in [architecture](docs/ARCHITECTURE.md).
+- Migrations 001 and 002 were applied manually to the hosted development project. The taxonomy seed was applied separately. Approved CLI history reconciliation subsequently registered 001 and 002 as applied without replaying SQL. See the evidence and limitations in [architecture](docs/ARCHITECTURE.md).
 - The rollback-only PostgreSQL suite passed 54/54 and rollback was independently verified before registration. Real authenticated HTTP checks passed 23 assertions plus faculty revocation and expired invitation rejection (403). Browser workflows verified Creator Space and Academy Dashboard rendering.
 - The closure read-only query returned 9 exams, 10 subjects, 7 languages and 37 exam-subject mappings, with all expected keys and mappings matching. RLS was enabled on the expected tables, 10 public policies were present, restricted RPC grants passed, and the checked anonymous, sensitive-table, private-invite and protected-column privileges were denied. This is a structural snapshot, not a repeat of the full security suite.
 - Two confirmed Auth accounts and two profiles remain. The database contains three preparation tasks, one target, two test academies, one revoked test faculty membership and one expired test invitation. Preserve these records for development testing.

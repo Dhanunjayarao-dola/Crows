@@ -8,7 +8,7 @@ A desktop-first collective learning and preparation ecosystem for Indian competi
 
 ### Phase 1 (Foundation) Stack
 - **Frontend:** React 19, Vite, JavaScript, Tailwind CSS v4, React Router, TanStack Query, Lucide React
-- **Backend** — Supabase Auth and PostgreSQL. Phase 1C validated the isolated hosted development project. Its migrations were applied manually and migration tracking remains unreconciled. See [migration order and reconciliation](docs/ARCHITECTURE.md).
+- **Backend** — Supabase Auth and PostgreSQL. Phase 1C validated the hosted development project. Migrations 001 and 002 were applied manually and their history has since been reconciled. See [migration order and reconciliation](docs/ARCHITECTURE.md).
 - **Development** — Leave both Supabase settings blank for fictional browser accounts in local development. Production requires a Supabase URL and publishable or legacy anonymous key when building. Missing configuration shows an error. Never use a service-role or secret key in frontend settings.
 
 ### Local Setup & Commands
