@@ -1,10 +1,27 @@
-# CROW --- PRODUCT_SPEC.md --- V5.2 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.3 consolidated implementation specification
 
 ### Change history
 
 - V5.0 — Consolidated 38-section baseline.
 - V5.1 — 15 December 2026. Phase 1A revises §§7–10 and 35. Home leads with Daily Briefings. My Preparation owns personal study management. Creator Space retains preparation first and same-account activation. All later phase requirements remain in force.
 - V5.2 — Approved Daily Briefings direction. Clarifies §§8–9 and 35 with shared desktop and mobile viewing, educational recommendations, revision collections and study-duration boundaries. Video implementation remains scheduled for Phase 3.
+- V5.3 — Approved Phase 2 planning direction. Clarifies shared preparation records, separate Study Workspace, circular timer, diary, analytics, opt-in explorable profiles and private PDF workspace. See [Phase 2 architecture](docs/PHASE_2_ARCHITECTURE.md). Architecture only; implementation requires stage approval. V5.2 Daily Briefings remain scheduled for Phase 3.
+- V5.3 architecture finalization — Canonical topics, exam-specific syllabus mappings, explicit progress states, historical recurrence, personal roadmaps and private-by-default preparation are specified below. Implementation remains approval-gated.
+- V5.3 Home discovery clarification — Preserve the Home discovery sections and distinct Phase 3 portrait briefing and Phase 4 landscape live-room formats. Phase 2 preparation work must not replace these sections.
+
+### Phase 2 planning scope
+
+My Preparation manages plans, timetables, targets and diary history. Study Workspace supports active study and private PDF reading. Creator Space uses the same preparation records with explicit sharing controls. The circular timer persists across navigation and refresh, records active intervals and excludes pauses and video scrolling. Calendar history distinguishes planned, partial, completed, pending and additional study. Analytics derive duration, syllabus progress, streaks and preparation days from the shared records.
+
+The Preparation Calendar is the central date-based planning and history interface. My Preparation is its overview and planning entry point. Timetables, scheduled and completed tasks, topic coverage, actual sessions, durations and private daily notes converge on the same calendar and underlying records. Phases 2A–2C are engineering stages of this experience. The future public profile projects this same history only with explicit sharing permission. Study Workspace remains separate.
+
+Explorable preparation profiles expose only explicitly shared fields and dates, topics and aggregates approved for sharing. Private notes and documents never appear automatically. Revocation must take effect on subsequent requests. The PDF workspace includes private documents, reading progress, highlights, annotations, bookmarks and timer integration. Detailed contracts, stage boundaries and unresolved decisions are in the architecture proposal. No Phase 2 application or database changes are authorized by this planning update.
+
+Canonical topics are reusable across exams through exam-specific syllabus mappings that retain required depth. Shared foundational progress remains distinct from exam-specific requirements. Identify validated syllabus content, development fixtures and user-defined topics clearly. Do not present invented official syllabuses.
+
+Topic states are Not Started, In Progress, Studied, Practiced and Revised. Report syllabus, practice and revision coverage separately without weighted mastery scores. Task completion does not automatically update topic progress. Timetables support one-time, daily, weekly and custom recurrence. Preserve historical occurrences and rescheduling history without duplicating completed work.
+
+Phase 2A includes personal roadmaps, syllabus organization, targets, deadlines and milestones. Public roadmap publishing, following and copying are deferred. My Preparation and Creator Space share authoritative records with future timer, calendar, analytics and profile views. Preparation is private by default. New public projections and explicit sharing controls belong to Phase 2E.
 
 ### Phase 1B decisions pending
 
@@ -16,7 +33,7 @@ Build a functional desktop-first collective learning and preparation ecosystem f
 
 ## 2. Development instructions
 
-Inspect existing repository https://github.com/Dhanunjayarao-dola/Crows and preserve existing files and history. Plan architecture, schema, permissions and reusable design before implementation. Implement and test module by module. Every implemented control must work; clearly identify unavailable integrations and test adapters. Do not fabricate success. Current local repository reportedly contains README and approved logo; Git, Node and npm are reportedly installed. Verify locally. Implement Phase 1 only and await approval before Phase 2. Do not push without approval.
+Inspect existing repository https://github.com/Dhanunjayarao-dola/Crows and preserve existing files and history. Plan architecture, schema, permissions and reusable design before implementation. Implement and test module by module. Every implemented control must work; clearly identify unavailable integrations and test adapters. Do not fabricate success. Phase 1 is accepted. Phase 2 architecture planning is approved and coding requires separate stage approval. Do not push without approval.
 
 ## 3. Original branding and animated logo (final override)
 
@@ -44,13 +61,17 @@ Home leads with a shared discovery feed of Daily Briefings up to two minutes lon
 
 My Preparation owns today's tasks, continuing study, targets, study duration, records and personal management. Exclude personal productivity panels from Home. Use Indian calendar dates for development while retaining support for future timezone selection.
 
+Home is an educational discovery experience. Its primary discovery sections include Daily Briefings, Live Study Rooms, Hourly Learning, CROW Academies, study resources, roadmaps and community discussions. Preserve these sections through Phase 2, with clearly labelled previews or availability states for future functionality. Keep the original CROW logo, charcoal, midnight navy, purple and lavender identity, desktop-first layout and responsive mobile experience.
+
 ## 9. Daily Briefings
 
 Phase 1A provides a clearly labelled fictional development preview on Home. Watch, follow, save and share must indicate unavailability until implemented. Actual uploads, storage, playback and publishing remain Phase 3.
 
 Daily creator videos up to two minutes: topics completed, subjects, PYQs, progress, tomorrow's plan, discoveries, short explanations, strategies and mistakes. Publishing inputs: video, title, description, exam, subject, topic, preparation date, optional linked calendar entry, captions/transcript, visibility, thumbnail. Upload progress, processing, preview, publish. Desktop discovery player with creator, context, tags, related briefings, date, save/follow/share/report/profile. Searchable and date-linked; circulate relevant briefings across learner discovery without vanity metrics.
 
-Daily Briefings supports educational short-form videos up to two minutes, including preparation updates, quick tricks, concept explanations, previous-year question (PYQ) solutions, revision tips and current affairs. Desktop retains a discovery grid and a dedicated video viewing experience. Mobile supports a full-screen vertical swipe feed, preferably using 9:16 videos. Both experiences share the same content, creator accounts and backend infrastructure. Recommendations prioritize exam, subject and educational relevance. Users can save briefings into subject-wise revision collections. Video scrolling time does not count toward actual study duration. Daily Briefings is the single module for these experiences. Do not introduce a separate Shorts module. Implementation remains scheduled for Phase 3.
+Daily Briefings supports educational short-form videos up to two minutes, including preparation updates, quick tricks, concept explanations, previous-year question (PYQ) solutions, revision tips and current affairs. Desktop retains a discovery grid and a dedicated video viewing experience. Mobile supports a full-screen vertical swipe feed using 9:16 videos. Both experiences share the same content, creator accounts and backend infrastructure. Recommendations prioritize exam, subject and educational relevance. Users can save briefings into subject-wise revision collections. Video scrolling time does not count toward actual study duration. Daily Briefings is the single module for these experiences. Do not introduce a separate Shorts module. Implementation remains scheduled for Phase 3.
+
+Use vertical 9:16 portrait video and horizontally scrollable portrait cards on Home. The dedicated desktop portrait player supports vertical navigation between briefings. Mobile uses full-screen vertical swipe navigation. Support following, saving, sharing and creator profile discovery in the shared briefing system. Do not create a separate Shorts or Reels content system.
 
 ## 10. Creator Space
 
@@ -63,6 +84,8 @@ Preparation-first dashboard: identity, current preparation mode, today's subject
 Identity, bio, exam experience, expertise, languages, verification, shared calendar, briefings, Study Rooms, Hourly Learning, roadmaps, resources and public Q&A. Follow, save, report. Respect privacy; no popularity-first rankings.
 
 ## 12. Study Rooms
+
+Free Live Study Rooms are scheduled for Phase 4. Use landscape 16:9 video, horizontally scrollable landscape cards on Home and a dedicated landscape live-stream player. Cards identify the creator, topic, examination and live status. Support free one-way broadcasts, silent study, educational explanations and host-controlled chat. Interactive paid classrooms remain separate from free Study Rooms.
 
 Free one-way creator broadcasts for silent study, preparation, PYQs, explanation, revision and discussion. Viewers cannot broadcast camera/mic. Host start/end, camera/mic, screen share, title/topic, chat toggle, slow mode, moderation, removal and optional selected educational recording. Silent study chat off by default; full-day recording off by default. Viewer sees stream, host, topic, duration, shared timetable, independent timer, chat if enabled and resources. Viewer timer independent of stream. LiveKit, suitable one-way delivery, reconnection and clear states.
 
@@ -157,12 +180,12 @@ Loading, empty, success, validation/network errors, permission denied, offline/d
 ## 35. Development phases
 
 1.  Foundation: repository inspection, structure, approved logo/animation, design system, authentication, roles, navigation, student home, Creator Space, academy account foundation. Phase 1A covers discovery previews and interface alignment only. Stop for visual approval before Phase 1B backend and security work.
-2.  Preparation: calendar, roadmaps, timetables, targets, timer, library, PDF workspace.
+2.  Preparation: calendar, roadmaps, timetables, targets, timer, library, PDF workspace. Plan in stages 2A–2G as described in [Phase 2 architecture](docs/PHASE_2_ARCHITECTURE.md), with separate implementation approval.
 3.  Community: Daily Briefings desktop discovery and viewing, mobile vertical swipe feed, subject-wise revision collections, profiles, follows, Q&A, resource discovery, jobs, search foundation. Video scrolling does not contribute to study duration. No separate Shorts module.
 4.  Live: Study Rooms, unified classroom, AV, screen sharing, whiteboard, presentations, permissions, attendance, recording.
 5.  Teaching: Hourly Learning, scheduling, capacity, academy courses/faculty/enrolments, assessments, discussions.
 6.  Monetization: Razorpay test, paid bookings/courses/resources, refunds, onboarding, settlements.
-7.  Production: moderation, verification, financial admin, security, performance, accessibility, E2E tests, deployment docs. Complete and test each phase. Current authorization is Phase 1 ONLY; stop for visual review and explicit approval before Phase 2. Future module navigation may be clearly labeled unavailable, not falsely functional.
+7.  Production: moderation, verification, financial admin, security, performance, accessibility, E2E tests, deployment docs. Complete and test each phase. Phase 2 planning is approved. Stop for explicit stage approval before implementation. Future module navigation may be clearly labeled unavailable, not falsely functional.
 
 ## 36. Testing requirements
 
@@ -174,4 +197,4 @@ Source, README, .env.example (no secrets), migrations, seed data, architecture/f
 
 ## 38. Final implementation rules
 
-Preparation-first, desktop-first, no vanity dashboard or Instagram clone. Study Rooms distinct from interactive classrooms; one shared classroom for creator/faculty. Calendar integrates genuine preparation, timer persists, PDF is real workspace, Q&A public/searchable, global search comprehensive, payments server-verified, no compulsory coins, protect private/financial data, no copied branding, no silent removal of requirements or fake functionality. Modular implementation, not monolithic. Start Phase 1 architecture and implementation only; verify local launch and await approval. External credentials and production approvals are not assumed. Do not commit secrets or push without approval.
+Preparation-first, desktop-first, no vanity dashboard or Instagram clone. Study Rooms distinct from interactive classrooms; one shared classroom for creator/faculty. Calendar integrates genuine preparation, timer persists, PDF is real workspace, Q&A public/searchable, global search comprehensive, payments server-verified, no compulsory coins, protect private/financial data, no copied branding, no silent removal of requirements or fake functionality. Modular implementation, not monolithic. Follow separately approved implementation stages. External credentials and production approvals are not assumed. Do not commit secrets or push without approval.

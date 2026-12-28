@@ -20,6 +20,7 @@ import {
   getSubjectBySlug,
 } from '../../config/taxonomy';
 import { useAuth } from '../../context/AuthContext';
+import { PreparationSharing, SharedPreparationExplorer } from './PreparationSharing';
 import {
   activateOrUpdateCreatorProfile,
   getCreatorProfile,
@@ -365,7 +366,7 @@ export function CreatorSpacePage() {
     }
   }
 
-  const daily = prepData.tasks.filter(t => t.taskDate === today);
+  const daily = prepData.tasks.filter(t => t.taskDate === today && t.scheduleState !== 'cancelled');
   const upcoming = prepData.targets.filter(t => t.targetDate >= today && t.status === 'active')
     .sort((a, b) => a.targetDate.localeCompare(b.targetDate));
   const completedTasks = daily.filter((t) => t.status === 'completed');
@@ -513,7 +514,7 @@ export function CreatorSpacePage() {
                   Preparation Calendar Preview
                 </h2>
               </div>
-              <Badge>Full Calendar: Phase 2</Badge>
+              <Link className="text-sm underline text-[var(--crow-accent-lavender)]" to="/preparation/calendar">Open calendar</Link>
             </div>
             <p className="text-xs text-[var(--crow-text-secondary)]">
               {today} IST · {upcoming.length} upcoming targets
@@ -532,6 +533,7 @@ export function CreatorSpacePage() {
         </div>
       </div>
 
+      <PreparationSharing />
       <section className="border-t border-[var(--crow-border)] pt-5">
         <h2 className="font-semibold">Create & Share</h2>
         <p className="text-xs text-[var(--crow-text-secondary)] mt-1">Publishing and hosting become available in the phases below.</p>
@@ -737,6 +739,7 @@ export function CreatorPublicProfilePage() {
         )}
       </Card>
 
+      <SharedPreparationExplorer handle={handle} />
       <div className="flex items-center gap-2 text-xs text-[var(--crow-text-muted)]">
         <Shield className="h-3.5 w-3.5" />
         <span>

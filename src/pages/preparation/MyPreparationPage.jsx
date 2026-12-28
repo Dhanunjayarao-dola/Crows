@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStudyDate } from '../../lib/studyDate';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Circle, Plus, Target } from 'lucide-react';
 import {
   EXAMS,
@@ -128,7 +128,7 @@ export function MyPreparationPage() {
     return changeTask(task, { recordedMinutes: Math.max(0, (task.recordedMinutes || 0) + delta) });
   }
 
-  const daily = tasks.filter(task => task.taskDate === today);
+  const daily = tasks.filter(task => task.taskDate === today && task.scheduleState !== 'cancelled');
   const visibleTasks = allDates ? [...tasks].sort((a, b) => b.taskDate.localeCompare(a.taskDate)) : daily;
   const totalPlanned = daily.reduce((acc, t) => acc + (t.plannedMinutes || 0), 0);
   const totalRecorded = daily.reduce((acc, t) => acc + (t.recordedMinutes || 0), 0);
@@ -141,6 +141,15 @@ export function MyPreparationPage() {
           <p className="mt-1 text-sm text-[var(--crow-text-secondary)]">
             Today · {today} IST · Study notes and exam milestones
           </p>
+          <Link to="/preparation/calendar" className="mt-2 inline-block text-sm font-medium text-[var(--crow-accent-lavender)] underline">
+            Open Preparation Calendar
+          </Link>
+          <Link to="/preparation/analytics" className="ml-4 inline-block text-sm font-medium text-[var(--crow-accent-lavender)] underline">
+            Preparation analytics
+          </Link>
+          <Link to="/study" className="ml-4 inline-block text-sm font-medium text-[var(--crow-accent-lavender)] underline">
+            Study Workspace
+          </Link>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone="accent">Today recorded: {totalRecorded} min</Badge>
@@ -246,7 +255,7 @@ export function MyPreparationPage() {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-start gap-2.5">
-                        <button
+                        <button disabled={task.scheduleState === 'cancelled'}
                           type="button"
                           onClick={() => handleCycleStatus(task)}
                           className="mt-0.5 text-[var(--crow-accent-lavender)] cursor-pointer"
@@ -269,14 +278,14 @@ export function MyPreparationPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        {hasRole('individual_creator') && (canShare || task.isPublic) && (
+                        {hasRole('individual_creator') && !task.requestKey && !task.timetableRuleId && task.scheduleState !== 'cancelled' && (canShare || task.isPublic) && (
                           <button type="button" className="text-xs underline cursor-pointer"
                             onClick={() => changeTask(task, { isPublic: !task.isPublic })}>
                             {task.isPublic ? 'Remove from shared selection' : 'Share on creator profile'}
                           </button>
                         )}
                         <Badge tone={task.status === 'completed' ? 'success' : 'neutral'}>
-                          {task.status.replace('_', ' ')}
+                          {task.scheduleState === 'cancelled' ? 'cancelled' : task.status.replace('_', ' ')}
                         </Badge>
                       </div>
                     </div>
@@ -291,14 +300,14 @@ export function MyPreparationPage() {
                       </span>
                       <div className="flex items-center gap-1.5">
                         <Button
-                          size="sm"
+                          size="sm" disabled={task.scheduleState === 'cancelled'}
                           variant="secondary"
                           onClick={() => handleLogMinutes(task, 15)}
                         >
                           +15m
                         </Button>
                         <Button
-                          size="sm"
+                          size="sm" disabled={task.scheduleState === 'cancelled'}
                           variant="secondary"
                           onClick={() => handleLogMinutes(task, 30)}
                         >

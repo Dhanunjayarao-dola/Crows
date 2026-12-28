@@ -38,6 +38,7 @@ import {
 } from '../../lib/dataAdapter';
 import { CrowLogo } from '../brand/CrowLogo';
 import { Badge } from '../ui/Primitives';
+import { TimerWidget } from '../study/TimerWidget';
 
 const ICON_MAP = {
   Home,
@@ -137,6 +138,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-[var(--crow-bg-main)] text-[var(--crow-text-primary)] flex flex-col">
+      <TimerWidget />
       {/* Persistent Top Navigation */}
       <header
         ref={topbarRef}
@@ -575,7 +577,7 @@ export function AppShell() {
           <div className="hidden lg:flex items-center justify-between border-t border-[var(--crow-border)] p-2.5">
             {!collapsed && (
               <span className="text-[11px] text-[var(--crow-text-muted)]">
-                Phase 1 · Foundation
+                CROW · Preparation
               </span>
             )}
             <button

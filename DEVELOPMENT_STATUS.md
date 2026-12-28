@@ -1,10 +1,16 @@
 # CROW Development Status
 
-**Current phase** — Phase 1C conditionally accepted. Core security passed. Automatic token refresh remains pending independent verification.
+**Current phase** — Phase 2A–2G implemented and conditionally accepted. Hosted migrations 001–004 are applied and reconciled. Three cross-account HTTP checks and automatic token refresh remain pending. Phase 1C remains conditionally accepted. Phase 3 has not started.
 
 **Last updated** — 2026-12-26
 
-**Specification** — [V5.1](./PRODUCT_SPEC.md), based on revision `3d73e92`.
+**Specification** — [V5.3](./PRODUCT_SPEC.md). See [Phase 2 architecture](./docs/PHASE_2_ARCHITECTURE.md).
+
+**Phase 2A** — My Preparation and Creator Space link to the central Preparation Calendar. The calendar supports private dated tasks, recurring rules, historical moves and cancellations, topic and syllabus progress, targets and personal roadmaps. Existing records remain in place. No official syllabus content has been seeded.
+
+The additive `003_preparation_foundation.sql` migration passed an authorized hosted rollback-only rehearsal with 32/32 PostgreSQL assertions and was subsequently applied once. Approved history repair registered 003 without replay; local and remote histories now match 001/002/003. See [database verification](docs/PHASE_2A_DATABASE_VERIFICATION.md).
+
+**Phase 2B–2G** — Circular persistent timer, private daily diary and manual study, analytics and streaks, opt-in creator preparation explorer, and private PDF library and reader are implemented. The additive `004_study_workspace.sql` passed 18/18 PostgreSQL assertions in a rollback-only rehearsal and was applied once. History repair registered 004 without replay. Single-account HTTP testing passed the executed checks and marked fixtures were removed. Cross-account HTTP checks remain pending. The application suite passed 64/64. See [Phase 2 closure evidence](docs/PHASE_2_CLOSURE.md). No Phase 3 implementation has started.
 
 ---
 

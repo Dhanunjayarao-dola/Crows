@@ -52,11 +52,11 @@ export const NAVIGATION_ITEMS = [
   },
   {
     id: 'my-library',
-    label: 'My Library',
-    path: '/library',
+    label: 'Study Workspace',
+    path: '/study',
     icon: 'FolderOpen',
     phase: 2,
-    available: false,
+    available: true,
     description: 'Personal PDF workspace, PDF.js reader, private annotations, and study folders.',
   },
   {

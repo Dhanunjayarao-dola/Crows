@@ -1,0 +1,188 @@
+{
+  "project": "CROW Project (designated development)",
+  "artifact": "phase2a_hosted_rehearsal.sql",
+  "sha256": "15b16f35052d3c36badc24d3a3a076f9983580e1774a0829ec11241888cf2611",
+  "assertions": [
+    {
+      "actual": "true",
+      "assertion": "administrator bootstrap",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "cancelled and completed identities retained",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "completed occurrence survives cancellation",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "creator activation",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "foundation does not imply exam depth",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "foundation unchanged by depth",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "generate",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "idempotent generation",
+      "expected": "true"
+    },
+    {
+      "actual": "42501",
+      "assertion": "insert into public.syllabuses(exam_id,subject_id,version,source_reference,review_status)\n  select exam_id,subject_id,'unauthorized','test','verified' from fixture",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "insert into public.topic_progress(user_id,topic_id,state) select auth.uid(),id,'studied' from public.canonical_topics",
+      "expected": "42501"
+    },
+    {
+      "actual": "true",
+      "assertion": "mapped topic identity protected",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "move history",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "new tasks not public",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "other owner cannot read private topics",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "other owner cannot read roadmaps",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "other owner cannot read rules",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "other owner cannot read targets",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "other owner cannot read tasks",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "owner sees private topic",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "planned time retained",
+      "expected": "true"
+    },
+    {
+      "actual": "true",
+      "assertion": "second administrator scope",
+      "expected": "true"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select * from public.canonical_topics",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_dashboard(academy_a) from fixture",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_invite(academy_a,'{\"email\":\"x@example.invalid\"}') from fixture",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_preparation_change('roadmap_item',\n  '{\"roadmapId\":\"7c420000-0000-4000-8000-000000000099\",\"requestKey\":\"7c420000-0000-4000-8000-000000000034\"}')",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_preparation_change('roadmap_item',\n  jsonb_build_object('roadmapId',private_roadmap,'targetId',private_target,\n    'requestKey','7c420000-0000-4000-8000-000000000035')) from fixture",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_preparation_change('task_create',\n  jsonb_build_object('examId',exam_id,'subjectId',subject_id,'targetId',private_target,\n    'title','Unauthorized','plannedMinutes',30,'date','2026-01-01',\n    'requestKey','7c420000-0000-4000-8000-000000000036')) from fixture",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_preparation_change('topic_create','{}')",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_preparation_change('topic_progress',\n  jsonb_build_object('topicId',private_topic,'state','revised')) from fixture",
+      "expected": "42501"
+    },
+    {
+      "actual": "42501",
+      "assertion": "select public.crow_preparation_workspace('2026-01-01','2026-01-02')",
+      "expected": "42501"
+    },
+    {
+      "actual": "true",
+      "assertion": "taxonomy pair exists",
+      "expected": "true"
+    },
+    {
+      "actual": "42501",
+      "assertion": "update public.preparation_tasks set is_public=true where nominal_date='2026-01-01'",
+      "expected": "42501"
+    }
+  ],
+  "assertions_passed": 32,
+  "post_rollback": {
+    "checked_at": "2026-12-28T05:36:32.365596+00:00",
+    "fixture_creators": 0,
+    "fixture_institutes": 0,
+    "fixture_users": 0,
+    "phase2a_objects_absent": true,
+    "schema_security_matches": true,
+    "records_match": true,
+    "history": [
+      "001",
+      "002"
+    ],
+    "auth_user_count": 2,
+    "taxonomy_count": 63
+  },
+  "limitations": [
+    "Sequential generation retries only; concurrency and revision races untested.",
+    "No authenticated HTTP tests or automatic token refresh verification in this rehearsal.",
+    "Auth user count verified; full auth session state was not fingerprinted."
+  ]
+}

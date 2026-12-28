@@ -12,6 +12,7 @@ import {
 import { studyDate as getTodayIsoDate } from './studyDate';
 import { DEV_BRIEFINGS } from '../data/devBriefings';
 import { EXAMS, SUBJECTS, LANGUAGES } from '../config/taxonomy';
+import { localWorkspace, localChange } from './preparation/localEngine';
 
 export function listBriefingPreviews() {
   if (!import.meta.env.DEV || !isDevelopment) return [];
@@ -63,6 +64,11 @@ function loadDevDb() {
     if (!raw) {
       const init = createInitialDevDb();
       localStorage.setItem(DEV_DB_KEY, JSON.stringify(init));
+      // Fictional sample consent is explicit and applies only to a fresh dev database.
+      if (!localStorage.getItem('crow_study_v1')) localStorage.setItem('crow_study_v1', JSON.stringify({
+        'dev-user-creator-1': { sessions: [], intervals: [], manual: [], diary: [], documents: [], reading: [], marks: [],
+          share: { enabled: true }, shareDays: [], shareTasks: ['dev-task-3'], shareTopics: [] },
+      }));
       return init;
     }
     return JSON.parse(raw);
@@ -73,6 +79,32 @@ function loadDevDb() {
 
 function saveDevDb(db) {
   localStorage.setItem(DEV_DB_KEY, JSON.stringify(db));
+}
+
+// The calendar, Creator Space and existing task lists share the same records.
+export async function getPreparationWorkspace(userId, firstDay, lastDay) {
+  if (!userId) throw new Error('Authentication required.');
+  if (isSupabaseConfigured && supabase) {
+    return rpc('crow_preparation_workspace', { first_day: firstDay, last_day: lastDay });
+  }
+  if (!isDevelopment) throw new Error('Preparation backend unavailable.');
+  const db = loadDevDb();
+  if (!db.users.some(u => u.id === userId && (!u.accountStatus || u.accountStatus === 'active'))) {
+    throw new Error('Account access unavailable.');
+  }
+  return localWorkspace(db, userId, firstDay, lastDay);
+}
+
+export async function changePreparationWorkspace(userId, action, payload) {
+  if (!userId) throw new Error('Authentication required.');
+  if (isSupabaseConfigured && supabase) {
+    return rpc('crow_preparation_change', { action, payload });
+  }
+  if (!isDevelopment) throw new Error('Preparation backend unavailable.');
+  const db = loadDevDb();
+  const result = localChange(db, userId, action, payload);
+  saveDevDb(db);
+  return result;
 }
 
 function sanitizeUser(user) {
@@ -563,11 +595,13 @@ export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
 
   const isOwner = viewerUserId === creator.userId;
   const preparationVisible = isOwner || creator.preparationMode === 'public';
+  const consent = JSON.parse(localStorage.getItem('crow_study_v1') || '{}')[creator.userId];
 
   // Strict privacy enforcement: private mode hides ALL preparation tasks from external viewers
   const tasks = preparationVisible
     ? db.tasks.filter(
-        (t) => t.userId === creator.userId && (isOwner || (t.isPublic === true && t.taskDate <= getTodayIsoDate()))
+        (t) => t.userId === creator.userId && (isOwner || (consent?.share?.enabled
+          && consent.shareTasks?.includes(t.id) && t.taskDate <= getTodayIsoDate()))
       )
     : [];
 
@@ -575,8 +609,8 @@ export async function getCreatorPublicView(handleOrUserId, viewerUserId) {
     creator: isOwner ? creator : { ...creator, verificationNotes: undefined, preparationInterests: [] },
     isOwner,
     preparationVisible,
-    tasks: isOwner ? tasks : tasks.map(({ id, title, examSlug, subjectSlug, taskDate, status, isPublic }) =>
-      ({ id, title, examSlug, subjectSlug, taskDate, status, isPublic })),
+    tasks: isOwner ? tasks : tasks.map(({ id, title, examSlug, subjectSlug, taskDate, status }) =>
+      ({ id, title, examSlug, subjectSlug, taskDate, status, isPublic: true })),
   };
 }
 
@@ -671,6 +705,9 @@ export async function updatePreparationTask(userId, taskId, patch) {
   const task = db.tasks.find((t) => t.id === taskId);
   if (!task || task.userId !== userId) {
     throw new Error('Authorization denied: cannot modify another user’s task.');
+  }
+  if (task.scheduleState === 'cancelled' || (patch.isPublic && (task.requestKey || task.timetableRuleId))) {
+    throw new Error('This preparation occurrence cannot be changed or shared.');
   }
   for (const key of ['status', 'recordedMinutes', 'notes', 'isPublic']) {
     if (patch[key] !== undefined) task[key] = patch[key];

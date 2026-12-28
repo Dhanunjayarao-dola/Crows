@@ -86,6 +86,20 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     }
   });
 
+  it('keeps future discovery destinations visible alongside portrait briefing previews', async () => {
+    await loginAsDevSample('dev-user-student-1');
+    renderAppAt();
+    await screen.findByRole('heading', { name: 'Daily Briefings' });
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('heading', { name: 'Live Study Rooms' })).toBeVisible();
+    expect(main.getByRole('link', { name: /Live Study Rooms, Phase 4 preview/ })).toHaveAttribute('href','/study-rooms');
+    for (const [name,path] of [['Hourly Learning','/hourly-learning'],['CROW Academies','/academies'],
+      ['Study resources','/resources'],['Roadmaps','/roadmaps'],['Community discussions','/qa']]) {
+      expect(within(main.getByRole('navigation',{name:'More discovery'})).getByRole('link',{name})).toHaveAttribute('href',path);
+    }
+    expect(main.getAllByRole('article')).toHaveLength(6);
+  });
+
   it('rolls the study date at Indian midnight independent of the system timezone', () => {
     expect(studyDate(new Date('2026-12-31T18:29:59.999Z'))).toBe('2026-12-31');
     expect(studyDate(new Date('2026-12-31T18:30:00Z'))).toBe('2027-01-01');

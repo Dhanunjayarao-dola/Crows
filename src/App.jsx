@@ -1,4 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { StudyTimerProvider } from './context/StudyTimerContext';
+import { PreparationAnalyticsPage } from './pages/preparation/PreparationAnalyticsPage';
+import { StudyWorkspacePage } from './pages/study/StudyWorkspacePage';
+const PdfReaderPage = lazy(() => import('./pages/study/PdfReaderPage').then(m => ({ default:m.PdfReaderPage })));
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NAVIGATION_ITEMS } from './config/navigation';
 import { ThemeProvider } from './context/ThemeContext';
@@ -13,6 +18,7 @@ import {
 } from './pages/auth/AuthPages';
 import { StudentHomePage } from './pages/home/StudentHomePage';
 import { MyPreparationPage } from './pages/preparation/MyPreparationPage';
+import { PreparationCalendarPage } from './pages/preparation/PreparationCalendarPage';
 import {
   CreatorAnalyticsPage,
   CreatorOnboardingPage,
@@ -73,13 +79,18 @@ export function CrowRoutes() {
       <Route
         element={
           <ProtectedRoute>
-            <AppShell />
+            <StudyTimerProvider><AppShell /></StudyTimerProvider>
           </ProtectedRoute>
         }
       >
         <Route index element={<HomeRoute />} />
         <Route path="/onboarding" element={<StudentOnboardingPage />} />
         <Route path="/preparation" element={<MyPreparationPage />} />
+        <Route path="/preparation/calendar" element={<PreparationCalendarPage />} />
+        <Route path="/preparation/analytics" element={<PreparationAnalyticsPage />} />
+        <Route path="/study" element={<StudyWorkspacePage />} />
+        <Route path="/library" element={<Navigate to="/study" replace />} />
+        <Route path="/study/documents/:id" element={<Suspense fallback={<LoadingState label="Opening PDF reader..." />}><PdfReaderPage /></Suspense>} />
 
         {/* Creator Space & Public Profiles */}
         <Route path="/creator" element={<CreatorRoute><CreatorSpacePage /></CreatorRoute>} />

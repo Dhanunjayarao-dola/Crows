@@ -1,0 +1,81 @@
+{
+  "auth_user_count": 2,
+  "checked_at": "2026-12-28T05:33:14.32067+00:00",
+  "history": [
+    "001",
+    "002"
+  ],
+  "phase2a_absent": true,
+  "records": {
+    "audit_logs": {
+      "count": 6,
+      "fingerprint": "c56bc9151d10158da5098b0160077617"
+    },
+    "creator_profiles": {
+      "count": 1,
+      "fingerprint": "4f3e4ae4b9a937d918c41961e8a72bfb"
+    },
+    "exam_subjects": {
+      "count": 37,
+      "fingerprint": "ea732324a888ca67ae24780d8b043d66"
+    },
+    "exams": {
+      "count": 9,
+      "fingerprint": "ecfb044de34aabaa84d29d70f6a80cf0"
+    },
+    "faculty_profiles": {
+      "count": 1,
+      "fingerprint": "9d859c42c45ddd1c212c5cc21e1e98b4"
+    },
+    "institute_members": {
+      "count": 3,
+      "fingerprint": "803a84dee0523ea7c8280c4ad71657a4"
+    },
+    "institutes": {
+      "count": 2,
+      "fingerprint": "a6d4eb924e890f650597f7da12dd3952"
+    },
+    "invites": {
+      "count": 2,
+      "fingerprint": "70764271e2d4d04b06f47b9559fd8ba6"
+    },
+    "languages": {
+      "count": 7,
+      "fingerprint": "25a03cc2be2d17aea73c8dfd0b4bb09b"
+    },
+    "preparation_targets": {
+      "count": 1,
+      "fingerprint": "df79790d579b2859d496795bf4811793"
+    },
+    "preparation_tasks": {
+      "count": 3,
+      "fingerprint": "1cfb353a916d9c2998e13b42825c133b"
+    },
+    "profiles": {
+      "count": 2,
+      "fingerprint": "f355f9d4dd45d74eb34ab97ef6c231fc"
+    },
+    "subjects": {
+      "count": 10,
+      "fingerprint": "f442d76faf9c81d58ed26af28fef0c4e"
+    },
+    "user_roles": {
+      "count": 8,
+      "fingerprint": "6eff1acbb7b2fd697389f23986a97e14"
+    },
+    "verification_requests": {
+      "count": 2,
+      "fingerprint": "14a55f4699c61b006b5783d6ad8e5167"
+    }
+  },
+  "schema_security": {
+    "column": "cd8167c0270fd8b3633568e1ef29798a",
+    "constraint": "caecc3a8ec01b2911fa57086280c5662",
+    "event": "2feb84c8164aa60a21b5a170005f02ac",
+    "function": "d606b86c5d34c7b67d08a615e8d2da8e",
+    "index": "5b46ce4c0ede1bb683ab233df6988388",
+    "policy": "fd507c1451b00005368632556866d989",
+    "relation": "514b8d66d67356519a6f0173f80346eb",
+    "trigger": "ed235f73f7a82e02c411bd78590df8e8"
+  }
+}
