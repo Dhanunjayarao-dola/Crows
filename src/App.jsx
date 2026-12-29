@@ -3,6 +3,9 @@ import { lazy, Suspense } from 'react';
 import { StudyTimerProvider } from './context/StudyTimerContext';
 import { PreparationAnalyticsPage } from './pages/preparation/PreparationAnalyticsPage';
 import { StudyWorkspacePage } from './pages/study/StudyWorkspacePage';
+import { BriefingPlayerPage } from './pages/briefings/BriefingPlayerPage';
+import { RevisionCollectionsPage } from './pages/briefings/RevisionCollectionsPage';
+import { ModerationPage } from './pages/briefings/CreatorBriefings';
 const PdfReaderPage = lazy(() => import('./pages/study/PdfReaderPage').then(m => ({ default:m.PdfReaderPage })));
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NAVIGATION_ITEMS } from './config/navigation';
@@ -88,6 +91,10 @@ export function CrowRoutes() {
         <Route path="/preparation" element={<MyPreparationPage />} />
         <Route path="/preparation/calendar" element={<PreparationCalendarPage />} />
         <Route path="/preparation/analytics" element={<PreparationAnalyticsPage />} />
+        <Route path="/briefings/:id" element={<BriefingPlayerPage />} />
+        <Route path="/briefings" element={<StudentHomePage />} />
+        <Route path="/revision-collections" element={<RevisionCollectionsPage />} />
+        <Route path="/briefing-moderation" element={<ModerationPage />} />
         <Route path="/study" element={<StudyWorkspacePage />} />
         <Route path="/library" element={<Navigate to="/study" replace />} />
         <Route path="/study/documents/:id" element={<Suspense fallback={<LoadingState label="Opening PDF reader..." />}><PdfReaderPage /></Suspense>} />

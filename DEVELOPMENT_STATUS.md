@@ -1,10 +1,12 @@
 # CROW Development Status
 
-**Current phase** — Phase 2A–2G implemented and conditionally accepted. Hosted migrations 001–004 are applied and reconciled. Three cross-account HTTP checks and automatic token refresh remain pending. Phase 1C remains conditionally accepted. Phase 3 has not started.
+**Current phase** — Phase 3 uses private Supabase Storage. Phase 2A–2G remains conditionally accepted. Hosted migrations 001–006 are applied and reconciled. Three Phase 2 cross-account HTTP checks and automatic token refresh remain pending. Phase 1C remains conditionally accepted.
 
-**Last updated** — 2026-12-26
+**Phase 3** — Daily Briefings discovery, playback, publishing, revision collections, creator impact and moderation are implemented. Migration 006 adds private Supabase Storage, reservations, rate limits and usage monitoring. The hosted rollback rehearsal and independent record/security fingerprint checks passed. History is 001–006. The media function is deployed with gateway JWT verification. All 72 application tests and the production build passed. Both npm audits reported zero vulnerabilities. Full authenticated upload, processing and cross-account HTTP acceptance remain pending trusted worker configuration and user sign-in. No paid service was activated. See [Phase 3 architecture](docs/PHASE_3_ARCHITECTURE.md).
 
-**Specification** — [V5.3](./PRODUCT_SPEC.md). See [Phase 2 architecture](./docs/PHASE_2_ARCHITECTURE.md).
+**Last updated** — 2026-12-29
+
+**Specification** — [V5.4](./PRODUCT_SPEC.md). See [Phase 2 architecture](./docs/PHASE_2_ARCHITECTURE.md).
 
 **Phase 2A** — My Preparation and Creator Space link to the central Preparation Calendar. The calendar supports private dated tasks, recurring rules, historical moves and cancellations, topic and syllabus progress, targets and personal roadmaps. Existing records remain in place. No official syllabus content has been seeded.
 

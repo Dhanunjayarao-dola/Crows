@@ -1,0 +1,14 @@
+*
+!package.json
+!package-lock.json
+!scripts/
+scripts/*
+!scripts/process-briefings.mjs
+!scripts/transcode-briefing.mjs
+!scripts/briefing-storage-usage.mjs
+!supabase/
+supabase/*
+!supabase/functions/
+supabase/functions/*
+!supabase/functions/_shared/
+!supabase/functions/_shared/*.js

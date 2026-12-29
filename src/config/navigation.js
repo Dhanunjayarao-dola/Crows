@@ -65,7 +65,7 @@ export const NAVIGATION_ITEMS = [
     path: '/briefings',
     icon: 'Film',
     phase: 3,
-    available: false,
+    available: true,
     description: 'Focused ~2-minute daily preparation briefings linked to dates and topics.',
   },
   {

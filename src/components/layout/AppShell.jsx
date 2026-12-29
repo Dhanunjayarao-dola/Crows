@@ -486,6 +486,12 @@ export function AppShell() {
                     <Settings className="h-3.5 w-3.5" />
                     <span>Account Settings & Privacy</span>
                   </button>
+                  {hasRole('platform_admin') && (
+                    <button type="button" onClick={()=>{setOpenMenu(null);navigate('/briefing-moderation');}}
+                      className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-[var(--crow-bg-surface)]">
+                      Briefing moderation
+                    </button>
+                  )}
                   {(hasRole('institute_admin') || hasRole('institute_faculty')) && (
                     <button
                       type="button"

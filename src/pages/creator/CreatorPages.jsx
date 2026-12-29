@@ -21,6 +21,7 @@ import {
 } from '../../config/taxonomy';
 import { useAuth } from '../../context/AuthContext';
 import { PreparationSharing, SharedPreparationExplorer } from './PreparationSharing';
+import { CreatorBriefings, ImpactPanel, PublicBriefings } from '../briefings/CreatorBriefings';
 import {
   activateOrUpdateCreatorProfile,
   getCreatorProfile,
@@ -534,6 +535,11 @@ export function CreatorSpacePage() {
       </div>
 
       <PreparationSharing />
+      <CreatorBriefings />
+      <details className="border-t border-[var(--crow-border)] pt-4">
+        <summary className="cursor-pointer font-semibold">CROW Impact</summary>
+        <ImpactPanel />
+      </details>
       <section className="border-t border-[var(--crow-border)] pt-5">
         <h2 className="font-semibold">Create & Share</h2>
         <p className="text-xs text-[var(--crow-text-secondary)] mt-1">Publishing and hosting become available in the phases below.</p>
@@ -581,14 +587,15 @@ export function CreatorAnalyticsPage() {
         </Link>
       </div>
 
-      <Alert tone="info" title="Phase 1 Baseline">
-        Followers, briefing views, Hourly Learning bookings, resource sales, and Razorpay Route settlements activate across Phases 3–6. No synthetic engagement numbers are fabricated here.
+      <ImpactPanel />
+      <Alert tone="info" title="Future teaching metrics">
+        Teaching hours, Hourly Learning bookings, resource sales, and settlement metrics remain scheduled for later phases.
       </Alert>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <p className="text-xs text-[var(--crow-text-muted)]">Followers & Saved Items</p>
-          <p className="mt-1 text-lg font-semibold text-[var(--crow-text-primary)]">Phase 3</p>
+          <p className="mt-1 text-sm font-semibold text-[var(--crow-text-primary)]">See CROW Impact above</p>
         </Card>
         <Card>
           <p className="text-xs text-[var(--crow-text-muted)]">Hourly Learning & Attendance</p>
@@ -698,6 +705,7 @@ export function CreatorPublicProfilePage() {
         </div>
       </Card>
 
+      <PublicBriefings handle={handle}/>
       {/* Preparation Privacy Enforcement Section */}
       <Card className="space-y-3">
         <div className="flex items-center justify-between">

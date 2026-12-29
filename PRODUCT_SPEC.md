@@ -1,6 +1,20 @@
-# CROW --- PRODUCT_SPEC.md --- V5.3 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.4 consolidated implementation specification
 
 ### Change history
+
+- V5.4 — Phase 3 implementation direction. Daily Briefings uses a single private video pipeline, portrait discovery and playback, subject revision collections, creator contribution metrics and moderated official notices. The Phase 4 and 5 boundaries below remain in force. See [Phase 3 architecture](docs/PHASE_3_ARCHITECTURE.md).
+
+### Phase 3 and future delivery boundaries
+
+Daily Briefings supports preparation updates, tricks, concepts, PYQs, announcements, current affairs, revision, strategies and creator updates in one 9:16 system up to 120 seconds. Official notices require a reviewed source link and publication date, with deadlines where relevant. Home uses portrait cards and the dedicated player supports vertical navigation, captions and controls. Exam, subject, topic, category and language guide discovery. Following, saving, sharing and subject revision collections remain available. Watching never counts as study time or a preparation streak.
+
+CROW Impact separates educational contributions from personal preparation analytics. Count published briefings, distinct subject topics, deduplicated meaningful learners and savers, helpful feedback and followers. Exclude self-interactions where applicable. Public profiles show only permitted aggregate information. Teaching hours, learners taught, assessments and resource contributions remain future metrics.
+
+Phase 4 retains free one-way landscape 16:9 Live Study Rooms, horizontal Home discovery, a dedicated landscape player, silent study, explanations and host-controlled chat.
+
+Phase 5 proposes a unified LiveKit/WebRTC interactive classroom for individual mentors and authorized academy faculty. It includes permitted camera and microphone, screen sharing, whiteboard, PDF/PPT presentation, raise hand, chat, participant management, attendance and live quizzes. Free Study Rooms remain separate.
+
+Phase 5 also defines a unified assessment engine for mentor exams, quizzes, chapter and sectional tests, full-length mocks, lawful PYQ practice and scheduled community examinations. It supports configurable duration and marking, negative marking, navigation, review flags, server-authoritative submission, explanations, results, accuracy, time analysis and appropriate rankings. Protect answers before submission. Reuse the engine for academy examinations in Phase 6 and integrate preparation, revision and creator contributions later.
 
 - V5.0 — Consolidated 38-section baseline.
 - V5.1 — 15 December 2026. Phase 1A revises §§7–10 and 35. Home leads with Daily Briefings. My Preparation owns personal study management. Creator Space retains preparation first and same-account activation. All later phase requirements remain in force.

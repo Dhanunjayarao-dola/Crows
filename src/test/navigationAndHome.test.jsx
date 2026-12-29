@@ -40,7 +40,7 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     expect(sidebar.getByRole('link', { name: /^CROW Academies$/i })).toBeInTheDocument();
 
     // Future phase links are clearly labeled unavailable (Ph 2..5)
-    expect(sidebar.getByRole('link', { name: /Daily Briefings/i })).toHaveTextContent(/Ph 3/i);
+    expect(sidebar.getByRole('link', { name: /Daily Briefings/i })).toHaveAttribute('href','/briefings');
     expect(sidebar.getByRole('link', { name: /Study Rooms/i })).toHaveTextContent(/Ph 4/i);
     expect(sidebar.getByRole('link', { name: /Hourly Learning/i })).toHaveTextContent(/Ph 5/i);
   });
@@ -52,15 +52,15 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
 
     await user.click(await screen.findByRole('button', { name: 'My exams' }));
     const feed = () => screen.getAllByRole('article').map(a => a.textContent).join(' ');
-    expect(feed()).toContain('RRB JE');
+    await waitFor(()=>expect(feed()).toContain('RRB JE'));
     expect(feed()).not.toContain('UPSC CSE');
     await user.click(screen.getByRole('button', { name: /Explore outside my exams/i }));
-    expect(feed()).toContain('UPSC CSE');
+    await waitFor(()=>expect(feed()).toContain('UPSC CSE'));
     expect(screen.getByRole('option', { name: 'Banking (IBPS / SBI)' })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Examination'), 'banking');
-    expect(screen.getByText(/No previews match/)).toBeInTheDocument();
+    expect(await screen.findByText(/No previews match/)).toBeInTheDocument();
     await user.click(screen.getByText('Clear filters'));
-    expect(feed()).toContain('RRB JE');
+    await waitFor(()=>expect(feed()).toContain('RRB JE'));
   });
 
   it('leads with fictional teaching previews and excludes personal records', async () => {
@@ -71,19 +71,18 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     const main = within(screen.getByRole('main'));
     expect(main.getByRole('heading', { level: 1 })).toHaveTextContent('Daily Briefings');
     expect(main.queryByText(/Preparation Workspace|Today’s Preparation|Upcoming Targets|Manual log|Two-Port Networks — Z/)).toBeNull();
-    expect(main.getAllByRole('link', { name: 'Meera Nair' })[0]).toHaveAttribute('href', '/creators/meera-network-lab');
+    await waitFor(()=>expect(main.getAllByRole('link', { name: 'Meera Nair' })[0]).toHaveAttribute('href', '/creators/meera-network-lab'));
     expect(main.getAllByRole('link', { name: 'Rohan Deshmukh' }).length).toBeGreaterThan(0);
     await user.selectOptions(main.getByLabelText('Language'), 'hi');
-    expect(main.getAllByRole('article')).toHaveLength(1);
+    await waitFor(()=>expect(main.getAllByRole('article')).toHaveLength(1));
     await user.selectOptions(main.getByLabelText('Subject'), 'network-theory');
-    expect(main.queryByRole('article')).toBeNull();
+    await waitFor(()=>expect(main.queryByRole('article')).toBeNull());
     await user.selectOptions(main.getByLabelText('Language'), 'en');
     await user.type(main.getByLabelText('Search topics'), 'parallel');
-    expect(main.getAllByRole('article')).toHaveLength(1);
+    await waitFor(()=>expect(main.getAllByRole('article')).toHaveLength(1));
     expect(main.getByRole('heading', { name: /Two paths/ })).toBeVisible();
-    for (const button of within(main.getByRole('article')).getAllByRole('button')) {
-      expect(button).toBeDisabled();
-    }
+    expect(within(main.getByRole('article')).getByRole('button',{name:'Save'})).toBeEnabled();
+    expect(main.getByRole('link',{name:/Watch Two paths/})).toHaveAttribute('href','/briefings/fixture-circuit?language=en&subject=network-theory');
   });
 
   it('keeps future discovery destinations visible alongside portrait briefing previews', async () => {
@@ -97,7 +96,7 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
       ['Study resources','/resources'],['Roadmaps','/roadmaps'],['Community discussions','/qa']]) {
       expect(within(main.getByRole('navigation',{name:'More discovery'})).getByRole('link',{name})).toHaveAttribute('href',path);
     }
-    expect(main.getAllByRole('article')).toHaveLength(6);
+    await waitFor(()=>expect(main.getAllByRole('article')).toHaveLength(6));
   });
 
   it('rolls the study date at Indian midnight independent of the system timezone', () => {
@@ -166,13 +165,12 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     expect(await screen.findByRole('heading', { name: 'CROW Academies' })).toBeVisible();
   });
 
-  it('navigating to a Phase 3 route displays honest unavailable notice', async () => {
+  it('opens briefing discovery and keeps live streaming marked as future work', async () => {
     await loginAsDevSample('dev-user-student-1');
     renderAppAt('/briefings');
 
-    await waitFor(() => {
-      expect(screen.getByText(/Unavailable · Scheduled for Phase 3/i)).toBeInTheDocument();
-    });
+    expect(await screen.findByRole('link',{name:/Watch Two paths/})).toBeVisible();
+    expect(screen.getByRole('link',{name:/Live Study Rooms, Phase 4 preview/})).toBeVisible();
   });
 
   it('searches across Phase 1 exams, subjects, creators, and academies', async () => {
