@@ -4,7 +4,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certi
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
-COPY scripts/process-briefings.mjs scripts/transcode-briefing.mjs scripts/briefing-storage-usage.mjs ./scripts/
+COPY scripts/process-briefings.mjs scripts/transcode-briefing.mjs scripts/worker-temp.mjs ./scripts/
 COPY supabase/functions/_shared/ ./supabase/functions/_shared/
+RUN mkdir -p /app/.local-tools/worker-tmp && chown -R node:node /app/.local-tools
 USER node
 CMD ["node","scripts/process-briefings.mjs"]

@@ -1,8 +1,10 @@
 # CROW Development Status
 
-**Current phase** — Phase 3 uses private Supabase Storage. Phase 2A–2G remains conditionally accepted. Hosted migrations 001–006 are applied and reconciled. Three Phase 2 cross-account HTTP checks and automatic token refresh remain pending. Phase 1C remains conditionally accepted.
+**Worker security remediation** — Scoped worker and broker are deployed with Migration 007. Hosted processing and concurrent lease tests passed. Migration 008 closes the removed-content owner playback-ticket gap. Cross-account browser acceptance remains pending because the second account is unavailable. See [Phase 3 acceptance](docs/PHASE_3_ACCEPTANCE.md) and [worker security](docs/PHASE_3_WORKER_SECURITY.md).
 
-**Phase 3** — Daily Briefings discovery, playback, publishing, revision collections, creator impact and moderation are implemented. Migration 006 adds private Supabase Storage, reservations, rate limits and usage monitoring. The hosted rollback rehearsal and independent record/security fingerprint checks passed. History is 001–006. The media function is deployed with gateway JWT verification. All 72 application tests and the production build passed. Both npm audits reported zero vulnerabilities. A signed-in creator saved a private draft and uploaded a synthetic video through the hosted application. Independent SQL confirmed one matching object, one completed reservation and processing status. The exact temporary object, draft and reservation were removed; the security rate-limit entry was retained. Hosted transcoding, playback and cross-account HTTP acceptance remain pending trusted worker configuration and a second authenticated session. No paid service was activated. See [Phase 3 architecture](docs/PHASE_3_ARCHITECTURE.md).
+**Current phase** — Phase 3 is conditionally accepted using private Supabase Storage. Hosted migrations 001–008 are applied and reconciled. Phase 2A–2G remains conditionally accepted. Three Phase 2 cross-account HTTP checks and automatic token refresh remain pending. Phase 1C remains conditionally accepted.
+
+**Phase 3** — Daily Briefings discovery, playback, publishing, revision collections, creator impact and moderation are implemented using private Supabase Storage. Hosted scoped processing, concurrency and removed-content denial passed. Cross-account HTTP checks and automatic token refresh remain pending. See [acceptance](docs/PHASE_3_ACCEPTANCE.md).
 
 **Last updated** — 2026-12-29
 
@@ -12,7 +14,7 @@
 
 The additive `003_preparation_foundation.sql` migration passed an authorized hosted rollback-only rehearsal with 32/32 PostgreSQL assertions and was subsequently applied once. Approved history repair registered 003 without replay; local and remote histories now match 001/002/003. See [database verification](docs/PHASE_2A_DATABASE_VERIFICATION.md).
 
-**Phase 2B–2G** — Circular persistent timer, private daily diary and manual study, analytics and streaks, opt-in creator preparation explorer, and private PDF library and reader are implemented. The additive `004_study_workspace.sql` passed 18/18 PostgreSQL assertions in a rollback-only rehearsal and was applied once. History repair registered 004 without replay. Single-account HTTP testing passed the executed checks and marked fixtures were removed. Cross-account HTTP checks remain pending. The application suite passed 64/64. See [Phase 2 closure evidence](docs/PHASE_2_CLOSURE.md). No Phase 3 implementation has started.
+**Phase 2B–2G** — Circular persistent timer, private daily diary and manual study, analytics and streaks, opt-in creator preparation explorer, and private PDF library and reader are implemented. The additive `004_study_workspace.sql` passed 18/18 PostgreSQL assertions in a rollback-only rehearsal and was applied once. History repair registered 004 without replay. Single-account HTTP testing passed the executed checks and marked fixtures were removed. Cross-account HTTP checks remain pending. The application suite passed 64/64. See [Phase 2 closure evidence](docs/PHASE_2_CLOSURE.md).
 
 ---
 
