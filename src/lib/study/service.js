@@ -38,7 +38,13 @@ export async function getStudySnapshot(uid) {
 }
 export async function transitionStudy(uid, action, payload = {}) {
   if (!uid) throw new Error('Authentication required.');
-  if (isSupabaseConfigured) { const result = await rpc('crow_study_transition', { action, payload }); notify(); return result; }
+  if(action==='start') payload={...payload,topicId:payload.topicId||null,taskId:payload.taskId||null,documentId:payload.documentId||null};
+  if (isSupabaseConfigured) {
+    const result = action==='start' && payload.roomId
+      ? await rpc('crow_live_study_start',{room_id:payload.roomId,payload})
+      : await rpc('crow_study_transition', { action, payload });
+    notify(); return result;
+  }
   ownAccount(uid);
   return localWrite(uid, data => {
     const now = new Date().toISOString();
@@ -46,7 +52,7 @@ export async function transitionStudy(uid, action, payload = {}) {
     if (action === 'start') {
       if (data.sessions.some(s => s.state !== 'saved')) throw new Error('A study session is already open.');
       if (!payload.subjectId) throw new Error('Choose a subject.');
-      session = { id: id(), userId: uid, subjectId: payload.subjectId, topicId: payload.topicId || null,
+      session = { id: id(), userId: uid, subjectId: payload.subjectId, roomId:payload.roomId || null, topicId: payload.topicId || null,
         taskId: payload.taskId || null, documentId: payload.documentId || null, state: 'running', version: 1, createdAt: now };
       data.sessions.push(session);
       data.intervals.push({ id: id(), sessionId: session.id, sequence: 1, startedAt: now, endedAt: null });

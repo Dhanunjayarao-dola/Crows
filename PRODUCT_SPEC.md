@@ -1,7 +1,8 @@
-# CROW --- PRODUCT_SPEC.md --- V5.4 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.5 consolidated implementation specification
 
 ### Change history
 
+- V5.5 — Phase 4 Live Study Rooms implementation direction. Free one-way rooms support scheduled and live discovery, host-controlled chat, independent study timing and educational screen sharing. LiveKit is the preferred transport. Interactive classrooms and assessments remain Phase 5.
 - V5.4 — Phase 3 implementation direction. Daily Briefings uses a single private video pipeline, portrait discovery and playback, subject revision collections, creator contribution metrics and moderated official notices. The Phase 4 and 5 boundaries below remain in force. See [Phase 3 architecture](docs/PHASE_3_ARCHITECTURE.md).
 
 ### Phase 3 and future delivery boundaries
@@ -10,7 +11,7 @@ Daily Briefings supports preparation updates, tricks, concepts, PYQs, announceme
 
 CROW Impact separates educational contributions from personal preparation analytics. Count published briefings, distinct subject topics, deduplicated meaningful learners and savers, helpful feedback and followers. Exclude self-interactions where applicable. Public profiles show only permitted aggregate information. Teaching hours, learners taught, assessments and resource contributions remain future metrics.
 
-Phase 4 retains free one-way landscape 16:9 Live Study Rooms, horizontal Home discovery, a dedicated landscape player, silent study, explanations and host-controlled chat.
+Phase 4 retains free one-way landscape 16:9 Live Study Rooms, horizontal Home discovery, a dedicated landscape player, silent study, explanations and host-controlled chat. Modes include Silent Study, Concept Explanation, PYQ Discussion, Revision Session and Preparation Discussion. Creators can schedule or start rooms with exam, subject, topic, language, optional thumbnail and expected duration. Viewers remain subscribe-only. Chat defaults off for Silent Study and on for discussion modes, with slow mode, reporting and host moderation. Sharing supports screen or window or browser tab, camera only, screen only, camera overlay and side-by-side layouts, with microphone and optional system audio where supported. Recording is disabled by default. The existing independent study timer can link sessions to a room; viewing alone never counts as study time. See [Phase 4 architecture](docs/PHASE_4_ARCHITECTURE.md) for security and deployment requirements.
 
 Phase 5 proposes a unified LiveKit/WebRTC interactive classroom for individual mentors and authorized academy faculty. It includes permitted camera and microphone, screen sharing, whiteboard, PDF/PPT presentation, raise hand, chat, participant management, attendance and live quizzes. Free Study Rooms remain separate.
 

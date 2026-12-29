@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Play, Radio } from 'lucide-react';
+import { Play } from 'lucide-react';
+import { LiveDiscovery } from '../live/LiveRoomsPage';
 import { EXAMS, SUBJECTS, LANGUAGES, getExamBySlug, getSubjectBySlug, getLanguageByCode } from '../../config/taxonomy';
 import { useAuth } from '../../context/AuthContext';
 import { CATEGORIES, listBriefings, briefingMedia, rankBriefings } from '../../lib/briefings/service';
@@ -97,13 +98,7 @@ export function StudentHomePage() {
     {loading?<p role="status">Loading briefings…</p>:matches.length?
       <div className="briefing-grid">{matches.map(item=><BriefingCard key={item.id} item={item} onChange={update}/>)}</div>:
       !error&&<p className="py-8 text-sm" role="status">No previews match these filters. <button className="underline" onClick={()=>{setParams({});setTopic('');}}>Clear filters</button></p>}
-    <section aria-labelledby="live-discovery" className="mt-8 border-t border-[var(--crow-border)] pt-5">
-      <h2 id="live-discovery" className="text-lg font-bold">Live Study Rooms</h2>
-      <Link to="/study-rooms" className="live-preview mt-3" aria-label="Live Study Rooms, Phase 4 preview">
-        <span className="live-preview-art" aria-hidden="true"><Radio size={24}/><span>16:9 · Phase 4</span></span>
-        <span>Explore the Study Rooms preview</span>
-      </Link>
-    </section>
+    <LiveDiscovery />
     <nav aria-label="More discovery" className="flex flex-wrap gap-5 mt-6 border-t border-[var(--crow-border)] py-5 text-sm">
       <Link to="/hourly-learning">Hourly Learning</Link><Link to="/academies">CROW Academies</Link>
       <Link to="/resources">Study resources</Link><Link to="/roadmaps">Roadmaps</Link><Link to="/qa">Community discussions</Link>

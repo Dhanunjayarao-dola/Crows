@@ -39,9 +39,10 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     expect(sidebar.getByRole('link', { name: /^Creator Space$/i })).toBeInTheDocument();
     expect(sidebar.getByRole('link', { name: /^CROW Academies$/i })).toBeInTheDocument();
 
-    // Future phase links are clearly labeled unavailable (Ph 2..5)
+    // Implemented rooms are navigable and future classrooms remain labeled.
     expect(sidebar.getByRole('link', { name: /Daily Briefings/i })).toHaveAttribute('href','/briefings');
-    expect(sidebar.getByRole('link', { name: /Study Rooms/i })).toHaveTextContent(/Ph 4/i);
+    expect(sidebar.getByRole('link', { name: /Live Study Rooms/i })).toHaveAttribute('href','/study-rooms');
+    expect(sidebar.getByRole('link', { name: /Live Study Rooms/i })).not.toHaveTextContent(/Ph 4/i);
     expect(sidebar.getByRole('link', { name: /Hourly Learning/i })).toHaveTextContent(/Ph 5/i);
   });
 
@@ -91,7 +92,7 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     await screen.findByRole('heading', { name: 'Daily Briefings' });
     const main = within(screen.getByRole('main'));
     expect(main.getByRole('heading', { name: 'Live Study Rooms' })).toBeVisible();
-    expect(main.getByRole('link', { name: /Live Study Rooms, Phase 4 preview/ })).toHaveAttribute('href','/study-rooms');
+    expect(main.getByRole('link', { name: 'View rooms' })).toHaveAttribute('href','/study-rooms');
     for (const [name,path] of [['Hourly Learning','/hourly-learning'],['CROW Academies','/academies'],
       ['Study resources','/resources'],['Roadmaps','/roadmaps'],['Community discussions','/qa']]) {
       expect(within(main.getByRole('navigation',{name:'More discovery'})).getByRole('link',{name})).toHaveAttribute('href',path);
@@ -165,12 +166,12 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     expect(await screen.findByRole('heading', { name: 'CROW Academies' })).toBeVisible();
   });
 
-  it('opens briefing discovery and keeps live streaming marked as future work', async () => {
+  it('opens briefing discovery alongside live room discovery', async () => {
     await loginAsDevSample('dev-user-student-1');
     renderAppAt('/briefings');
 
     expect(await screen.findByRole('link',{name:/Watch Two paths/})).toBeVisible();
-    expect(screen.getByRole('link',{name:/Live Study Rooms, Phase 4 preview/})).toBeVisible();
+    expect(screen.getByRole('link',{name:'View rooms'})).toHaveAttribute('href','/study-rooms');
   });
 
   it('searches across Phase 1 exams, subjects, creators, and academies', async () => {

@@ -30,7 +30,8 @@ export default defineConfig(({ mode, command }) => ({
   envPrefix: [],
   define: {
     __CROW_RUNTIME__: JSON.stringify(runtimeConfig(
-      process.env.VITEST ? {} : loadEnv(mode, process.cwd(), 'VITE_'),
+      process.env.VITEST || (command==='serve' && mode!=='production' && process.env.CROW_LOCAL_DEMO==='1')
+        ? {} : loadEnv(mode, process.cwd(), 'VITE_'),
       command === 'serve' && mode !== 'production'
     )),
   },

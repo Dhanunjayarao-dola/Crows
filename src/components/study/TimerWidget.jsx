@@ -86,6 +86,7 @@ export function TimerWidget() {
       <span>{formatDuration(elapsed)}</span><small>{session?.state || 'Ready'}</small>
     </div>
     {mode === 'expanded' && !session && <div className="space-y-2">
+      {draft.roomId&&<p className="text-xs">Linked to live room. <button className="underline" onClick={()=>setDraft(d=>({...d,roomId:null}))}>Remove link</button></p>}
       <Select label="Subject" id="timer-subject" value={subject} onChange={e => set('subjectId',e.target.value)}
         options={[{ value:'',label:'Choose subject' },...subjects.map(s => ({ value:s.id,label:s.name }))]}/>
       <Select label="Topic (optional)" id="timer-topic" value={draft.topicId || ''} onChange={e => set('topicId',e.target.value)}

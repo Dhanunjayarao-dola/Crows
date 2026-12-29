@@ -1,8 +1,12 @@
 # CROW Development Status
 
+**Phase 4 — conditionally accepted for development.** Migration 009 passed a rollback-only PostgreSQL rehearsal after a name-ambiguity correction and was applied once. History matches 001–009. Existing record, policy and function fingerprints matched; all eight new tables have RLS and no direct client SELECT. The live-room function is deployed and the LiveKit webhook is configured. A real creator broadcast attempt failed and LiveKit room management returned HTTP 401. Verify the LiveKit URL/key/secret pairing, webhook delivery, real media and two-account security before launch. One labelled verification room remains in ending state and needs normal termination once LiveKit access works. See [Phase 4 architecture](docs/PHASE_4_ARCHITECTURE.md).
+
+Local regression passed 84/84 tests and the production build with large-chunk warnings. Desktop UI was checked at 1440 × 900 and 1366 × 768 using the labelled local simulation. The deployed endpoint returned 204 for preflight, 401 without authentication and 403 for unsigned webhooks. Hosted media, cross-account HTTP checks and automatic Supabase token refresh remain pending.
+
 **Worker security remediation** — Scoped worker and broker are deployed with Migration 007. Hosted processing and concurrent lease tests passed. Migration 008 closes the removed-content owner playback-ticket gap. Cross-account browser acceptance remains pending because the second account is unavailable. See [Phase 3 acceptance](docs/PHASE_3_ACCEPTANCE.md) and [worker security](docs/PHASE_3_WORKER_SECURITY.md).
 
-**Current phase** — Phase 3 is conditionally accepted using private Supabase Storage. Hosted migrations 001–008 are applied and reconciled. Phase 2A–2G remains conditionally accepted. Three Phase 2 cross-account HTTP checks and automatic token refresh remain pending. Phase 1C remains conditionally accepted.
+**Prior checkpoint** — Phase 3 is conditionally accepted using private Supabase Storage. Phase 2A–2G and Phase 1C remain conditionally accepted. Three Phase 2 cross-account HTTP checks and automatic token refresh remain pending.
 
 **Phase 3** — Daily Briefings discovery, playback, publishing, revision collections, creator impact and moderation are implemented using private Supabase Storage. Hosted scoped processing, concurrency and removed-content denial passed. Cross-account HTTP checks and automatic token refresh remain pending. See [acceptance](docs/PHASE_3_ACCEPTANCE.md).
 

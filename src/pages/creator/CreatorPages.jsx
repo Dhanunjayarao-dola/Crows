@@ -22,6 +22,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { PreparationSharing, SharedPreparationExplorer } from './PreparationSharing';
 import { CreatorBriefings, ImpactPanel, PublicBriefings } from '../briefings/CreatorBriefings';
+import { CreatorLiveRooms } from '../live/LiveRoomsPage';
 import {
   activateOrUpdateCreatorProfile,
   getCreatorProfile,
@@ -536,6 +537,7 @@ export function CreatorSpacePage() {
 
       <PreparationSharing />
       <CreatorBriefings />
+      <CreatorLiveRooms />
       <details className="border-t border-[var(--crow-border)] pt-4">
         <summary className="cursor-pointer font-semibold">CROW Impact</summary>
         <ImpactPanel />
@@ -545,7 +547,7 @@ export function CreatorSpacePage() {
         <p className="text-xs text-[var(--crow-text-secondary)] mt-1">Publishing and hosting become available in the phases below.</p>
         <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3 my-4">
           {[
-            ['Daily Briefing', 3], ['Study Room', 4], ['Hourly Learning', 5],
+            ['Daily Briefing', 3], ['Hourly Learning', 5],
             ['Educational resource', 3], ['Roadmap or timetable', 2], ['Group discussion', 5],
           ].map(([name, phase]) => (
             <li key={name} className="flex justify-between items-center py-2 text-sm">

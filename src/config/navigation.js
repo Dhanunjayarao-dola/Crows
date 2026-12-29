@@ -97,11 +97,11 @@ export const NAVIGATION_ITEMS = [
   },
   {
     id: 'study-rooms',
-    label: 'Study Rooms',
+    label: 'Live Study Rooms',
     path: '/study-rooms',
     icon: 'Radio',
     phase: 4,
-    available: false,
+    available: true,
     description: 'One-way live silent study and PYQ broadcasts with independent viewer timer.',
   },
   {

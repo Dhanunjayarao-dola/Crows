@@ -58,4 +58,11 @@ psql -X -v ON_ERROR_STOP=1 -d "service=crow_local" -f supabase/tests/phase1b.sql
 - Desktop Home, preparation, creator and academy navigation were reviewed. Live Home has a Phase 3 placeholder until publishing is implemented. Test records are preserved as documented in [development status](../DEVELOPMENT_STATUS.md).
 # Phase 3 worker and media acceptance
 
+
 See [Phase 3 acceptance](PHASE_3_ACCEPTANCE.md) for actual hosted results and pending cross-account checks. The proposed `supabase/tests/phase3_removed_media_checks.sql` runs in a transaction and rolls back its temporary briefing rows. Run it only after Migration 008 has been applied, or combine its body with the migration body in a rollback-only rehearsal. It requires an active creator and a second active confirmed user. It never creates Auth users.
+
+## Phase 4 Live Study Rooms
+
+The local suite covers room grants, input validation, simulated lifecycle, moderation, follow isolation and screen layout geometry. Local simulation does not establish WebRTC transport or database security. The 84-test suite and production build passed. Migration 009 passed the hosted rollback rehearsal and was applied; the claim-based SQL checks passed in the rehearsal.
+
+The hosted rollback rehearsal passed after a SQL name-ambiguity fix. Independent fingerprints matched after rollback and after application; migration history matches 001–009. Real broadcast was attempted with the existing creator account and failed. LiveKit room management returned HTTP 401. Verify the server-side LiveKit URL and matching key/secret, then end the labelled verification room. Use independent authenticated browser contexts for media, viewer publishing denial, chat, removal, reconnect and timer checks. No new accounts were created. Automatic token refresh remains pending.

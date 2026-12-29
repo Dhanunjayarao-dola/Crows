@@ -36,6 +36,7 @@ import {
 } from './pages/academies/AcademyPages';
 import { AccountSettingsPage } from './pages/account/AccountSettingsPage';
 import { FuturePhasePage } from './pages/common/FuturePhasePage';
+import { LiveRoomsPage, LiveRoomPage, NewLiveRoom } from './pages/live/LiveRoomsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -95,6 +96,9 @@ export function CrowRoutes() {
         <Route path="/briefings" element={<StudentHomePage />} />
         <Route path="/revision-collections" element={<RevisionCollectionsPage />} />
         <Route path="/briefing-moderation" element={<ModerationPage />} />
+        <Route path="/study-rooms" element={<LiveRoomsPage />} />
+        <Route path="/study-rooms/new" element={<NewLiveRoom />} />
+        <Route path="/study-rooms/:id" element={<LiveRoomPage />} />
         <Route path="/study" element={<StudyWorkspacePage />} />
         <Route path="/library" element={<Navigate to="/study" replace />} />
         <Route path="/study/documents/:id" element={<Suspense fallback={<LoadingState label="Opening PDF reader..." />}><PdfReaderPage /></Suspense>} />
