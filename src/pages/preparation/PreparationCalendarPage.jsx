@@ -7,6 +7,7 @@ import { useStudyDate } from '../../lib/studyDate';
 import { addDays, monthRange, weekday, recurrenceMatches, PROGRESS_STATES, coverage } from '../../lib/preparation/calendar';
 import { StudyDayDiary } from './StudyDayDiary';
 import { useStudyTimer } from '../../context/StudyTimerContext';
+import { LearningConnections } from '../learning/HourlyPages';
 
 const labelState = value => value.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
 const key = () => crypto.randomUUID();
@@ -329,6 +330,7 @@ export function PreparationCalendarPage() {
         <p className="text-sm text-[var(--crow-text-secondary)]">Plan and review your preparation by date · Asia/Kolkata</p></div>
       <Button variant="secondary" onClick={() => goMonth(today)}>Today</Button>
     </div>
+    <LearningConnections day={selected}/>
     {error && <Alert tone="error">{error}</Alert>}
     <Card className="space-y-3">
       <div className="flex items-center justify-between gap-2">

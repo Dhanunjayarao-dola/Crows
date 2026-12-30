@@ -31,6 +31,8 @@ export function StudyWorkspacePage() {
   return <div className="space-y-5">
     <div><h1 className="text-2xl font-bold">Study Workspace</h1>
       <p className="text-sm text-[var(--crow-text-secondary)]">Private reading and active study sessions.</p></div>
+    <nav className="flex gap-4 text-sm underline"><Link to="/assessments">Practice assessments</Link>
+      <Link to="/hourly-learning">Hourly Learning</Link></nav>
     {(error || studyError) && <Alert tone="error">{error || studyError}</Alert>}
     <Card className="flex flex-wrap justify-between items-center gap-3">
       <div><h2 className="font-semibold">Study timer</h2>

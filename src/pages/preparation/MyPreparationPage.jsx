@@ -9,6 +9,7 @@ import {
   getSubjectBySlug,
 } from '../../config/taxonomy';
 import { useAuth } from '../../context/AuthContext';
+import { LearningConnections } from '../learning/HourlyPages';
 import {
   createPreparationTarget,
   createPreparationTask,
@@ -158,6 +159,7 @@ export function MyPreparationPage() {
       </div>
 
       {error && <Alert tone="error">{error}</Alert>}
+      <LearningConnections upcoming />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Add Task + Task List */}

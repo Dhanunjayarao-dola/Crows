@@ -23,6 +23,7 @@ import { useAuth } from '../../context/AuthContext';
 import { PreparationSharing, SharedPreparationExplorer } from './PreparationSharing';
 import { CreatorBriefings, ImpactPanel, PublicBriefings } from '../briefings/CreatorBriefings';
 import { CreatorLiveRooms } from '../live/LiveRoomsPage';
+import { LearningImpact, LearningConnections } from '../learning/HourlyPages';
 import {
   activateOrUpdateCreatorProfile,
   getCreatorProfile,
@@ -538,6 +539,9 @@ export function CreatorSpacePage() {
       <PreparationSharing />
       <CreatorBriefings />
       <CreatorLiveRooms />
+        <section className="learn-section"><h2>Hourly Learning</h2>
+          <Link to="/hourly-learning/new">Create a learning session</Link> · <Link to="/hourly-learning">Manage sessions</Link> · <Link to="/assessments">Assessments</Link>
+        </section>
       <details className="border-t border-[var(--crow-border)] pt-4">
         <summary className="cursor-pointer font-semibold">CROW Impact</summary>
         <ImpactPanel />
@@ -590,9 +594,7 @@ export function CreatorAnalyticsPage() {
       </div>
 
       <ImpactPanel />
-      <Alert tone="info" title="Future teaching metrics">
-        Teaching hours, Hourly Learning bookings, resource sales, and settlement metrics remain scheduled for later phases.
-      </Alert>
+        <LearningImpact />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
@@ -708,6 +710,7 @@ export function CreatorPublicProfilePage() {
       </Card>
 
       <PublicBriefings handle={handle}/>
+      <LearningConnections handle={handle}/>
       {/* Preparation Privacy Enforcement Section */}
       <Card className="space-y-3">
         <div className="flex items-center justify-between">

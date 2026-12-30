@@ -1,0 +1,26 @@
+.learn-page,.learn-section { color:var(--crow-text-primary); min-width:0; }
+.learn-page { display:grid;gap:18px;max-width:1250px;width:100%;margin:auto; }
+.learn-page h1 { font:700 1.8rem Manrope,Inter,sans-serif; }
+.learn-page h2,.learn-section h2 { font:700 1.2rem Manrope,Inter,sans-serif; }
+.learn-section { display:grid;gap:10px;border-top:1px solid var(--crow-border);padding-top:16px;margin-top:18px; }
+.learn-page header,.learn-section header,.learn-page nav,.learn-section nav { display:flex;align-items:center;flex-wrap:wrap;gap:10px; }
+.learn-page header,.learn-section header { justify-content:space-between; }
+.learn-page a,.learn-section a { color:var(--crow-accent-lavender);text-decoration:underline; }
+.learn-grid,.learn-form { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px; }
+.learn-card { border:1px solid var(--crow-border);border-radius:12px;padding:15px;display:grid;gap:6px; }
+.learn-card small,.learn-section small { color:var(--crow-text-secondary); }
+.learn-form label,.learn-section label { display:grid;gap:5px;min-width:0; }
+.learn-page :is(input,select,textarea),.learn-section :is(input,select,textarea) { border:1px solid var(--crow-border);border-radius:7px;padding:7px;background:var(--crow-bg-main);color:var(--crow-text-primary);min-width:0; }
+.learn-page :is(button,summary),.learn-section button { cursor:pointer; }
+.learn-page button,.learn-section button { border:1px solid var(--crow-border);border-radius:7px;padding:6px 10px; }
+.learn-page button:disabled,.learn-section button:disabled { opacity:.5;cursor:not-allowed; }
+.learn-page button[aria-pressed=true],.question-palette [aria-current] { background:#553b9c;color:white; }
+.question-palette [data-state=answered] { background:#236e60;color:white; }
+.question-palette [data-state=review] { background:#6742a9;color:white; }
+.answer-option { display:flex;align-items:center;gap:8px; }
+.class-board { width:100%;max-height:600px;aspect-ratio:5/3;background:white;border:1px solid var(--crow-border);border-radius:8px;touch-action:none; }
+.class-media { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:10px; }
+.class-media video,.device-preview { width:100%;max-width:550px;background:#10131e;border-radius:9px; }
+.pdf-stage,.class-messages { overflow:auto;max-height:65vh; }
+.class-messages { max-height:250px; }
+@media(max-width:640px){.learn-page{gap:12px}.learn-form{grid-template-columns:1fr}}

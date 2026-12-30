@@ -43,11 +43,11 @@ async function eventControl(event:any,id:string,action:string,target:string|null
     p_room_id:id,p_action:action,p_target:target});
   if(error) throw Error('Event rejected');
 }
-async function roomAdmin(method:string,room:string,identity?:string) {
+async function roomAdmin(method:string,room:string,identity?:string,extra:Record<string,unknown>={}) {
   const jwt=await token({video:{room,roomAdmin:true,...(method==='DeleteRoom'?{roomCreate:true}:{})}},60);
   const response=await fetch(url.replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\/$/,'')+'/twirp/livekit.RoomService/'+method,{
     method:'POST',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},
-    body:JSON.stringify(identity?{room,identity}:{room}),signal:AbortSignal.timeout(10000)});
+    body:JSON.stringify(identity?{room,identity,...extra}:{room,...extra}),signal:AbortSignal.timeout(10000)});
   if(!response.ok) {
     const error=await response.json().catch(()=>null);
     if(response.status!==404||error?.code!=='not_found') {
@@ -81,6 +81,28 @@ Deno.serve(async req=>{
       const raw=await req.text();
       if(raw.length>100000||!await verifyWebhook(raw,req.headers.get('authorization')||'')) return reply({error:'Invalid webhook'},403);
       const event=JSON.parse(raw), room=event.room?.name||'', id=room.replace(/^crow-live-/,'');
+      if(room.startsWith('crow-class-')) {
+        const classId=room.slice('crow-class-'.length), participant=event.participant?.identity||'',
+          uid=participant.startsWith('class:')?participant.slice(6):'';
+        if(!uuid.test(classId)) return reply({ok:true});
+        if(['participant_joined','participant_left'].includes(event.event)) {
+          if(!uuid.test(uid)) {if(event.event==='participant_joined') await roomAdmin('RemoveParticipant',room,participant);}
+          else {
+            const {error}=await admin.rpc('crow_class_event',{p_event:event.id,p_time:Number(event.createdAt),
+              p_id:classId,p_user:uid,p_join:event.event==='participant_joined'});
+            if(error) {
+              if(event.event==='participant_joined') await roomAdmin('RemoveParticipant',room,participant);
+              else throw Error('Class event rejected');
+            } else if(event.event==='participant_joined') {
+              const {data:allowed,error:permissionError}=await admin.rpc('crow_class_media_allowed',{p_id:classId,p_user:uid});
+              if(permissionError) {await roomAdmin('RemoveParticipant',room,participant);throw Error('Class permission unavailable');}
+              if(allowed) await roomAdmin('UpdateParticipant',room,participant,{permission:{canSubscribe:true,canPublish:true,
+                canPublishData:false,canPublishSources:['CAMERA','MICROPHONE','SCREEN_SHARE','SCREEN_SHARE_AUDIO']}});
+            }
+          }
+        }
+        return reply({ok:true});
+      }
       if(!room.startsWith('crow-live-')||!uuid.test(id)) return reply({ok:true});
       const identity=event.participant?.identity||'', host=identity.startsWith('host:')?identity.slice(5):'';
       if(event.event==='participant_joined') {

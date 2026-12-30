@@ -25,7 +25,7 @@ function renderAppAt(initialPath = '/') {
 }
 
 describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
-  it('renders persistent sidebar with all 12 destinations and honest Phase 2-5 labels', async () => {
+  it('renders persistent sidebar with all 12 destinations and implemented learning links', async () => {
     await loginAsDevSample('dev-user-student-1');
     renderAppAt('/');
 
@@ -39,11 +39,12 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     expect(sidebar.getByRole('link', { name: /^Creator Space$/i })).toBeInTheDocument();
     expect(sidebar.getByRole('link', { name: /^CROW Academies$/i })).toBeInTheDocument();
 
-    // Implemented rooms are navigable and future classrooms remain labeled.
+    // Implemented discovery destinations are navigable.
     expect(sidebar.getByRole('link', { name: /Daily Briefings/i })).toHaveAttribute('href','/briefings');
     expect(sidebar.getByRole('link', { name: /Live Study Rooms/i })).toHaveAttribute('href','/study-rooms');
     expect(sidebar.getByRole('link', { name: /Live Study Rooms/i })).not.toHaveTextContent(/Ph 4/i);
-    expect(sidebar.getByRole('link', { name: /Hourly Learning/i })).toHaveTextContent(/Ph 5/i);
+    expect(sidebar.getByRole('link', { name: /Hourly Learning/i })).toHaveAttribute('href','/hourly-learning');
+    expect(sidebar.getByRole('link', { name: /Hourly Learning/i })).not.toHaveTextContent(/Ph 5/i);
   });
 
   it('allows Student Home to explore examinations outside selected target categories', async () => {

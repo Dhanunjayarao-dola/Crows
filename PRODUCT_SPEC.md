@@ -2,6 +2,8 @@
 
 ### Change history
 
+- Phase 5 implementation checkpoint — Hourly Learning, shared interactive classrooms and server-scored assessments. Paid bookings remain test-pending without payment authorization. See [Phase 5 architecture](docs/PHASE_5_ARCHITECTURE.md).
+
 - V5.5 — Phase 4 Live Study Rooms implementation direction. Free one-way rooms support scheduled and live discovery, host-controlled chat, independent study timing and educational screen sharing. LiveKit is the preferred transport. Interactive classrooms and assessments remain Phase 5.
 - V5.4 — Phase 3 implementation direction. Daily Briefings uses a single private video pipeline, portrait discovery and playback, subject revision collections, creator contribution metrics and moderated official notices. The Phase 4 and 5 boundaries below remain in force. See [Phase 3 architecture](docs/PHASE_3_ARCHITECTURE.md).
 

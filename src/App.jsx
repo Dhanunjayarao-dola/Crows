@@ -37,6 +37,9 @@ import {
 import { AccountSettingsPage } from './pages/account/AccountSettingsPage';
 import { FuturePhasePage } from './pages/common/FuturePhasePage';
 import { LiveRoomsPage, LiveRoomPage, NewLiveRoom } from './pages/live/LiveRoomsPage';
+import { HourlyPage, NewHourlyPage, HourlyDetailPage } from './pages/learning/HourlyPages';
+import { AssessmentPage, NewAssessmentPage, AttemptPage } from './pages/learning/AssessmentPages';
+const ClassroomPage = lazy(() => import('./pages/learning/ClassroomPage').then(m => ({ default:m.ClassroomPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -99,6 +102,13 @@ export function CrowRoutes() {
         <Route path="/study-rooms" element={<LiveRoomsPage />} />
         <Route path="/study-rooms/new" element={<NewLiveRoom />} />
         <Route path="/study-rooms/:id" element={<LiveRoomPage />} />
+        <Route path="/hourly-learning" element={<HourlyPage />} />
+        <Route path="/hourly-learning/new" element={<NewHourlyPage />} />
+        <Route path="/hourly-learning/:id" element={<HourlyDetailPage />} />
+        <Route path="/classrooms/:id" element={<Suspense fallback={<LoadingState label="Opening classroom..." />}><ClassroomPage /></Suspense>} />
+        <Route path="/assessments" element={<AssessmentPage />} />
+        <Route path="/assessments/new" element={<NewAssessmentPage />} />
+        <Route path="/attempts/:id" element={<AttemptPage />} />
         <Route path="/study" element={<StudyWorkspacePage />} />
         <Route path="/library" element={<Navigate to="/study" replace />} />
         <Route path="/study/documents/:id" element={<Suspense fallback={<LoadingState label="Opening PDF reader..." />}><PdfReaderPage /></Suspense>} />

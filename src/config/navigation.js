@@ -110,7 +110,7 @@ export const NAVIGATION_ITEMS = [
     path: '/hourly-learning',
     icon: 'Clock',
     phase: 5,
-    available: false,
+    available: true,
     description: 'Topic-focused 1:1 and small-group live teaching sessions via Unified Live Classroom.',
   },
 ];
