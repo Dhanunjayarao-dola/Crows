@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { liveGrants } from '../_shared/live-grants.js';
+import { prepareHostOperation } from '../_shared/live-room-access.js';
 
 const env=(name:string)=>Deno.env.get(name)||'';
 const key=env('LIVEKIT_API_KEY'), secret=env('LIVEKIT_API_SECRET'), url=env('LIVEKIT_URL');
@@ -46,7 +47,17 @@ async function roomAdmin(method:string,room:string,identity?:string) {
       console.warn('live_room_admin_failed', {method,status:response.status});
       throw Object.assign(Error('Live service unavailable'),{upstreamStatus:response.status});
     }
-  }
+  } else await response.body?.cancel();
+}
+async function prepareHost(auth:string,uid:string,id:string) {
+  // The caller's JWT keeps the existing account and ownership checks in the RPC.
+  const caller=createClient(env('SUPABASE_URL'),env('SUPABASE_ANON_KEY'),{
+    global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
+  return await prepareHostOperation({uid,id,probe:roomAdmin,listOwnRoom:async (roomId:string)=>{
+    const {data,error}=await caller.rpc('crow_live_list',{item_id:roomId,own_only:true});
+    if(error) throw Error('Host access required');
+    return data?.[0]||null;
+  }});
 }
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 Deno.serve(async req=>{
@@ -87,6 +98,8 @@ Deno.serve(async req=>{
     if(error||!user) return reply({error:'Authentication required'},401);
     const body=await req.json(), id=body.id, action=body.action;
     if(!uuid.test(id||'')||!['host_join','viewer_join','end','cancel','mute','remove'].includes(action)) return reply({error:'Invalid request'},400);
+    // Do not enter starting/ending when LiveKit rejects the backend credentials.
+    if(action==='host_join'||action==='end') await prepareHost(auth,user.id,id);
     if(action==='end') {
       const room=await control(user.id,id,'begin_end');
       await roomAdmin('DeleteRoom',room.roomName); await control(null,id,'finish_end'); return reply({ok:true});
