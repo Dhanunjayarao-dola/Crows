@@ -8,6 +8,7 @@ import { addDays, monthRange, weekday, recurrenceMatches, PROGRESS_STATES, cover
 import { StudyDayDiary } from './StudyDayDiary';
 import { useStudyTimer } from '../../context/StudyTimerContext';
 import { LearningConnections } from '../learning/HourlyPages';
+import { AcademyDay } from '../academies/AcademyEcosystem';
 
 const labelState = value => value.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
 const key = () => crypto.randomUUID();
@@ -331,6 +332,7 @@ export function PreparationCalendarPage() {
       <Button variant="secondary" onClick={() => goMonth(today)}>Today</Button>
     </div>
     <LearningConnections day={selected}/>
+    <AcademyDay day={selected}/>
     {error && <Alert tone="error">{error}</Alert>}
     <Card className="space-y-3">
       <div className="flex items-center justify-between gap-2">

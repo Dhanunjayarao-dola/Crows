@@ -1,0 +1,7 @@
+.academy-section { display:grid;gap:12px;border-top:1px solid var(--crow-border);padding-top:16px;margin-top:18px; }
+.academy-section header { display:flex;justify-content:space-between;align-items:center;gap:12px; }
+.academy-section a { color:var(--crow-accent-lavender);text-decoration:underline; }
+.academy-section button { border:1px solid var(--crow-border);border-radius:7px;padding:6px 10px;cursor:pointer; }
+.academy-section :is(input,select) { border:1px solid var(--crow-border);background:var(--crow-bg-main);color:var(--crow-text-primary);border-radius:7px;padding:7px; }
+.academy-section label { display:grid;gap:4px; }
+.academy-banner { max-height:180px;width:100%;object-fit:cover;border-radius:12px; }

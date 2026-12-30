@@ -37,6 +37,8 @@ import {
 import { AccountSettingsPage } from './pages/account/AccountSettingsPage';
 import { FuturePhasePage } from './pages/common/FuturePhasePage';
 import { LiveRoomsPage, LiveRoomPage, NewLiveRoom } from './pages/live/LiveRoomsPage';
+import { AcademyWorkspace, AcademyReview, MyCourses } from './pages/academies/AcademyEcosystem';
+const AcademyPdfPage = lazy(() => import('./pages/academies/AcademyPdfPage').then(m=>({default:m.AcademyPdfPage})));
 import { HourlyPage, NewHourlyPage, HourlyDetailPage } from './pages/learning/HourlyPages';
 import { AssessmentPage, NewAssessmentPage, AttemptPage } from './pages/learning/AssessmentPages';
 const ClassroomPage = lazy(() => import('./pages/learning/ClassroomPage').then(m => ({ default:m.ClassroomPage })));
@@ -121,6 +123,10 @@ export function CrowRoutes() {
 
         {/* CROW Academies & Academy Account Foundation */}
         <Route path="/academies" element={<AcademiesDiscoveryPage />} />
+        <Route path="/academy-workspace/:id" element={<AcademyWorkspace />} />
+        <Route path="/academy-materials/:course/:document" element={<Suspense fallback={<LoadingState label="Opening course PDF..." />}><AcademyPdfPage /></Suspense>} />
+        <Route path="/my-courses" element={<MyCourses />} />
+        <Route path="/academy-reviews" element={<AcademyReview />} />
         <Route path="/academies/onboarding" element={<AcademyOnboardingPage />} />
         <Route path="/academies/dashboard" element={<AcademyDashboardPage />} />
         <Route path="/academies/:slug" element={<AcademyPublicProfilePage />} />

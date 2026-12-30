@@ -1,6 +1,14 @@
-# CROW --- PRODUCT_SPEC.md --- V5.5 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.6 consolidated implementation specification
 
 ### Change history
+
+- V5.6 — Phase 6 academy ecosystem. Extend existing institutes, memberships, shared classrooms and assessments with verified storefronts, structured courses, batches, enrolment and private teaching materials. Academy verification requires platform review. Paid enrolment remains test-pending until Phase 7 payment integration. See [Phase 6 architecture](docs/PHASE_6_ARCHITECTURE.md).
+
+### Phase 6 academy boundaries
+
+Academy owners and administrators manage their own institute. Faculty access is limited to assigned courses and batches and ends on revocation. Students access eligible enrolled courses and classrooms. Platform administrators review private verification documents and record decisions. Public storefronts expose only approved academy information and genuine reviews.
+
+Courses contain modules and lessons, with multiple batches, schedules, materials, assessments and assignments. Reuse the Unified Live Classroom, Unified Assessment Engine, PDF workspace, preparation calendar and timer. Attendance and course completion do not automatically create personal study time. Private preparation notes and documents remain private. Recording stays disabled by default. Real payments and settlements remain Phase 7.
 
 - Phase 5 implementation checkpoint — Hourly Learning, shared interactive classrooms and server-scored assessments. Paid bookings remain test-pending without payment authorization. See [Phase 5 architecture](docs/PHASE_5_ARCHITECTURE.md).
 

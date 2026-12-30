@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { academy } from '../../lib/academy/service';
 import { useAuth } from '../../context/AuthContext';
 import { assessments as api, remainingSeconds, formatClock } from '../../lib/learning/service';
 import { TaxonomySelect, useLoad, dateTime } from './HourlyPages';
@@ -26,6 +27,7 @@ export function AssessmentPage() {
 }
 export function NewAssessmentPage() {
   const {hasRole}=useAuth(),nav=useNavigate();
+  const [params]=useSearchParams(),courseId=params.get('courseId'),batchId=params.get('batchId');
   const {data:bank,reload,error:loadError}=useLoad(()=>api.questions(),[]);
   const [q,setQ]=useState({exam:'',subject:'',topic:'',language:'en',difficulty:'introductory',kind:'single',prompt:'',options:'',answer:'',explanation:''});
   const [test,setTest]=useState({title:'',description:'',exam:'',subject:'',kind:'daily',durationMinutes:15,marks:1,negativeMarks:0,attemptLimit:1,
@@ -38,12 +40,13 @@ export function NewAssessmentPage() {
     setQ(x=>({...x,prompt:'',options:'',answer:'',explanation:''}));reload();
   }catch(e){setError(e.message);}finally{setBusy(false);}}
   async function create(e){e.preventDefault();setBusy(true);setError('');try{
-    const id=await api.create({...test,opensAt:test.opensAt?new Date(test.opensAt).toISOString():null,
+    const payload={...test,opensAt:test.opensAt?new Date(test.opensAt).toISOString():null,
       closesAt:test.closesAt?new Date(test.closesAt).toISOString():null,sessionId:test.sessionId||null,
-      sectionRules:test.sectionRules?JSON.parse(test.sectionRules):{},items});
+      sectionRules:test.sectionRules?JSON.parse(test.sectionRules):{},items};
+    const id=courseId?await academy.assessment({...payload,courseId,batchId}):await api.create(payload);
     await api.publish(id);nav('/assessments');
   }catch(e){setError(e.message);}finally{setBusy(false);}}
-  if(!hasRole('individual_creator'))return <p>Creator access required.</p>;
+  if(!courseId&&!hasRole('individual_creator'))return <p>Creator access required.</p>;
   return <main className="learn-page"><h1>Assessment authoring</h1><p>Questions are original practice. Official PYQs require independent source verification.</p>
     {(error||loadError)&&<p role="alert">{error||loadError}</p>}
     <details open><summary>Question bank</summary><form className="learn-form" onSubmit={addQuestion}>

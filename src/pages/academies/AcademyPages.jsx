@@ -10,6 +10,7 @@ import {
   getSubjectBySlug,
 } from '../../config/taxonomy';
 import { useAuth } from '../../context/AuthContext';
+import { Storefront, CourseDiscovery } from './AcademyEcosystem';
 import {
   createInstituteOnboarding,
   getAcademyDashboardForUser,
@@ -78,6 +79,8 @@ export function AcademiesDiscoveryPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link to="/my-courses" className="underline">My Courses</Link>
+          {hasRole('platform_admin')&&<Link to="/academy-reviews" className="underline">Verification review</Link>}
           {(hasRole('institute_admin') || hasRole('institute_faculty')) && (
             <Link to="/academies/dashboard">
               <Button variant="secondary" size="sm">
@@ -149,7 +152,7 @@ export function AcademiesDiscoveryPage() {
               </div>
 
               <div className="pt-2 border-t border-[var(--crow-border)] flex items-center justify-between text-xs">
-                <span className="text-[var(--crow-text-muted)]">Courses launch in Phase 5</span>
+                <span className="text-[var(--crow-text-muted)]">Academy storefront</span>
                 <Link
                   to={`/academies/${inst.slug}`}
                   className="font-medium text-[var(--crow-accent-lavender)] hover:underline"
@@ -161,6 +164,7 @@ export function AcademiesDiscoveryPage() {
           ))}
         </div>
       )}
+      <CourseDiscovery />
     </div>
   );
 }
@@ -198,6 +202,7 @@ export function AcademyPublicProfilePage() {
 
   return (
     <div className="space-y-6">
+      <Storefront institute={institute}/>
       <Card className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -611,6 +616,9 @@ export function AcademyDashboardPage() {
 
       {error && <Alert tone="error">{error}</Alert>}
 
+      {dashboard?.institute.id === selectedInstId && (
+        <Link className="underline" to={'/academy-workspace/'+selectedInstId}>Open academy workspace</Link>
+      )}
       {dashboard?.institute.id === selectedInstId && (
         <>
           <Card className="space-y-3">
