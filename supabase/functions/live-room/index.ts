@@ -14,16 +14,24 @@ async function token(claims:Record<string,unknown>,ttl=120) {
     b64(encoder.encode(JSON.stringify({iss:key,nbf:now-5,exp:now+ttl,...claims})));
   return data+'.'+b64(new Uint8Array(await crypto.subtle.sign('HMAC',await signingKey(),encoder.encode(data))));
 }
+function rejectWebhook(reason:string) {
+  console.warn('live_webhook_rejected',{reason});
+  return false;
+}
 async function verifyWebhook(raw:string, authorization:string) {
   const parts=authorization.replace(/^Bearer\s+/i,'').split('.');
-  if(parts.length!==3) return false;
-  const header=JSON.parse(new TextDecoder().decode(decode(parts[0])));
-  const claims=JSON.parse(new TextDecoder().decode(decode(parts[1])));
-  if(header.alg!=='HS256'||claims.iss!==key||!Number.isFinite(claims.exp)||claims.exp<=Date.now()/1000||
-    (claims.nbf && claims.nbf>Date.now()/1000+5)) return false;
-  if(!await crypto.subtle.verify('HMAC',await signingKey(),decode(parts[2]),encoder.encode(parts[0]+'.'+parts[1]))) return false;
+  if(parts.length!==3) return rejectWebhook('missing_or_malformed');
+  let header,claims;
+  try {header=JSON.parse(new TextDecoder().decode(decode(parts[0])));claims=JSON.parse(new TextDecoder().decode(decode(parts[1])));}
+  catch {return rejectWebhook('malformed');}
+  if(header.alg!=='HS256') return rejectWebhook('algorithm');
+  if(claims.iss!==key) return rejectWebhook('issuer');
+  if(!Number.isFinite(claims.exp)||claims.exp<=Date.now()/1000||(claims.nbf && claims.nbf>Date.now()/1000+5)) return rejectWebhook('time');
+  try {
+    if(!await crypto.subtle.verify('HMAC',await signingKey(),decode(parts[2]),encoder.encode(parts[0]+'.'+parts[1]))) return rejectWebhook('signature');
+  } catch {return rejectWebhook('signature');}
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(raw)));
-  return claims.sha256===btoa(String.fromCharCode(...hash));
+  return claims.sha256===btoa(String.fromCharCode(...hash))||rejectWebhook('body_hash');
 }
 const admin=createClient(env('SUPABASE_URL'),env('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 async function control(uid:string|null,id:string,action:string,target:string|null=null) {
