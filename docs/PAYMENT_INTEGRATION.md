@@ -22,21 +22,28 @@ the same refund ID for the provider idempotency key and require a processed
 provider refund before reversal. Failed or delayed operations require
 reconciliation. There is no live-key fallback.
 
-## Setup after migration approval
+## Hosted checkpoint and sandbox setup
 
-1. Apply the reviewed 013 migration to the designated development project
-   once, then reconcile history without replaying earlier migrations.
-2. Deploy market-file with JWT verification and market-payments with
-   `--no-verify-jwt` because the webhook authenticates its raw body itself.
-   The payment broker separately validates user JWTs for non-webhook actions.
-3. For simulation, have the database operator explicitly enable
+Migration 013 has been applied and recorded. The two Edge Functions are
+deployed. Razorpay test credentials and the test webhook were configured by
+the owner. Both gateway and simulation switches were returned to off after
+the sandbox checks. No live payments or payouts were enabled.
+
+1. The deployment uses JWT verification for market-file and
+   `--no-verify-jwt` for market-payments because the webhook authenticates
+   its raw body itself. The payment broker validates user JWTs for
+   non-webhook actions.
+2. For simulation, have the database operator explicitly enable
    simulation_enabled in the private settings. For gateway testing, the
    owner must first provision Razorpay test keys and a test webhook, set
    backend secrets, and separately enable gateway_test_enabled in the
    development database. Never enable both live payments and test access.
-4. Configure the test webhook for payment.captured, order.paid and
-   refund.processed. Verify real sandbox checkout, replay, refunds and
-   independent account isolation. No sandbox account or key was created here.
+3. Configure the test webhook for payment.captured, order.paid and
+   refund.processed. The authenticated session and PDF checkouts and signed
+   webhook delivery were observed. Exact replay and genuine provider refund
+   confirmation remain pending. The refund broker requires a platform_admin;
+   none exists in the development project. Provisioning one requires a
+   separately approved, secure administrative procedure.
 
 ## Provider and launch review
 

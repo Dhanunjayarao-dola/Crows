@@ -1,5 +1,51 @@
 # CROW Development Status
 
+**Phase 7 hosted checkpoint — conditional.** Migration 013 was applied once
+and registered. History is 001–013. Both marketplace Edge Functions deployed.
+All 19 marketplace tables have RLS, no direct client table grants, and
+financial broker functions are denied to authenticated clients. Simulation
+and gateway-test switches remain off; production payments and payouts are
+unavailable.
+
+Deployed rollback-only financial assertions passed, including refund
+reconciliation, duplicate prevention and protected file authorization.
+Additional rollback tests passed package consumption, restoration and
+commission snapshots. Two independent PostgreSQL connections raced distinct
+learners for one free seat and the second was rejected after overlap. A real
+authenticated creator uploaded and read a signed private PDF. Temporary
+files, listings and records were removed. Nine read-only authenticated HTTP
+checks passed, and anonymous requests were rejected or the disabled broker
+returned 503.
+
+Existing application record fingerprints matched after migration fixture
+cleanup. Auth still has three users; its aggregate fingerprint changed after
+the user's sign-in, with the exact changed fields unverified. The three
+intended authorization function replacements match Migration 013.
+
+The owner configured Razorpay test credentials and webhooks. Authenticated
+₹20 session and ₹10 PDF test checkouts succeeded. Razorpay-origin webhook
+POSTs returned 200; each order has one captured attempt, one entitlement and
+two ledger rows. The session split was ₹16 seller / ₹4 commission. The PDF
+split was ₹8.50 / ₹1.50. A failed checkout was observed in the browser before
+the successful PDF payment; a separate failed provider event was not verified.
+Authenticated student HTTP checks passed for paid content, signed PDF reading
+and denial of administrative, booking-management and private-ledger access.
+Seller earnings and booking visibility passed with transaction-local SQL
+claims. Two independent PostgreSQL connections verified overlapping paid-seat
+reservation rejection; this was not concurrent HTTP checkout.
+
+Genuine provider refunds remain blocked because no platform administrator
+exists in the project. No roles were granted or security controls changed.
+Independent second-buyer checkout and financial HTTP isolation, genuine
+concurrent paid HTTP checkout, exact webhook replay and provider refund
+confirmation remain pending. The labelled listings were archived, the test
+session cancelled, the temporary PDF and its metadata removed, and the
+test gateway switch returned to off. Paid orders and ledger rows are retained
+as financial audit records. Independent checks found 63 taxonomy records,
+three Auth users and no temporary PDF or race fixture. No real payment,
+withdrawal or settlement was executed. Final regression passed 120/120 and
+the production build succeeded with chunk-size warnings.
+
 **Phase 7 source checkpoint — conditional.** Marketplace discovery, listing
 management, checkout simulation, purchase access, booking management, earnings
 and financial administration are implemented locally. Migration 013 passed a

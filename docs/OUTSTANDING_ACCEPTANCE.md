@@ -81,13 +81,27 @@ See [production readiness](PRODUCTION_READINESS.md) and [Phase 6 architecture](P
   independent post-rollback query found no marketplace tables, history
   001–012, three Auth users and nine exams. Rehearsal checksum is recorded in
   DEVELOPMENT_STATUS.md.
-- Pending: permanent migration approval, Edge deployment, authenticated HTTP
-  checkout and isolation, independent concurrent capacity and package tests,
-  gateway sandbox checkout, webhook replay and refund confirmation. Sequential
-  SQL tests do not establish concurrency or genuine gateway behavior.
-- Pending: configure Razorpay test credentials and webhook directly in the
-  trusted backend with owner authorization. Verify provider minimums, fees,
-  tax treatment, seller KYC and Route eligibility before commercial launch.
+- Migration 013 is applied and recorded, and both Edge Functions are deployed.
+  All 19 tables have RLS and no direct client grants. Deployed rollback tests
+  passed package consumption, restoration, commission snapshots and financial
+  authorization. Two independent PostgreSQL connections verified overlapping
+  distinct-learner free-seat contention. A creator's authenticated HTTP session
+  verified private PDF upload, signed read and cleanup.
+- Passed: authenticated Razorpay test checkout for a ₹20 session and ₹10 PDF;
+  Razorpay-origin webhook POSTs returned 200. Both orders have one captured
+  attempt, one entitlement and two ledger rows. The ₹20 split is ₹16/₹4.
+  Student HTTP checks passed for purchased content and signed PDF access,
+  and denied admin, booking-management and private-ledger access.
+- Passed: seller visibility under transaction-local claims and overlapping
+  paid-seat contention on independent PostgreSQL connections. These do not
+  establish seller HTTP visibility or concurrent authenticated HTTP checkout.
+- Pending: independent second-buyer checkout and financial HTTP isolation,
+  concurrent authenticated paid checkout, exact webhook replay and genuine
+  provider refund confirmation. No platform administrator exists to authorize
+  a refund through the application. Do not grant privileges without approval.
+- Sandbox listings archived, temporary PDF removed and test switch disabled.
+  Paid test orders and ledger entries retained for audit. Verify provider
+  minimums, fees, tax treatment, seller KYC and Route eligibility before launch.
 - Real payments, withdrawals and settlements remain disabled. Review proposed
   cancellation and refund policies before activation. Scheduled notification
   delivery and production reconciliation operations require implementation

@@ -4,8 +4,8 @@
 
 The source implementation adds marketplace discovery, listing management,
 purchase history, a booking dashboard, earnings and restricted financial
-administration. The migration and Edge Functions are **not deployed** at this
-checkpoint. Existing preparation, academy, classroom and assessment records
+administration. Migration 013 and both Edge Functions are deployed to the
+designated development project. Existing preparation, academy, classroom and assessment records
 remain authoritative. Real payments and payouts have no enabled code path.
 
 ## Data and boundaries
@@ -47,8 +47,13 @@ future operational requirement.
 ## Verification and limitations
 
 The rollback rehearsal uses transaction-local claims and synthetic metadata.
-It does not establish independent authenticated HTTP concurrency or real
-gateway behaviour. Test both with distinct eligible accounts after approved
-deployment. The prior Phase 6 physical-media, faculty lifecycle and natural
+Independent PostgreSQL connections verified overlapping free-seat contention.
+A creator's authenticated HTTP session verified private PDF upload, signing,
+read and cleanup. Sandbox session and PDF checkout, signed webhook delivery,
+and student access checks passed. Independent PostgreSQL connections also
+verified overlapping paid-seat contention. Independent second-buyer HTTP
+checkout, exact webhook replay and genuine provider refunds remain unverified.
+The refund broker requires a platform administrator, and none is provisioned.
+The prior Phase 6 physical-media, faculty lifecycle and natural
 token-refresh checks remain pending. Production launch also requires a
 validated recovery plan, monitoring, access review and commercial approval.
