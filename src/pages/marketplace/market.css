@@ -1,0 +1,24 @@
+.market-page,.market-discovery{color:var(--crow-text-primary);padding:1rem 0;max-width:1200px}
+.market-page h1{font-family:Manrope,Inter,sans-serif;font-size:1.7rem;font-weight:700}
+.market-page h2,.market-discovery h2{font-size:1.25rem;font-weight:700;margin:.8rem 0}
+.market-page p,.market-discovery p{color:var(--crow-text-secondary);margin:.4rem 0}
+.market-nav,.market-filters,.market-actions,.market-discovery header{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:1rem 0}
+.market-nav a,.market-discovery header a{color:var(--crow-accent-lavender);text-decoration:underline}
+.market-discovery header{justify-content:space-between}
+.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.market-card,.market-form{border:1px solid var(--crow-border);border-radius:12px;padding:1rem;margin:.75rem 0;background:var(--crow-bg-secondary)}
+.market-card h3,.market-card h2{font-weight:700}
+.market-cover{height:76px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:.7rem;
+  color:var(--crow-accent-lavender);background:linear-gradient(135deg,var(--crow-bg-main),var(--crow-accent-subtle))}
+.market-cover.notes{background:repeating-linear-gradient(0deg,var(--crow-bg-surface),var(--crow-bg-surface) 9px,var(--crow-border) 10px)}
+.market-cover.formula{background:linear-gradient(120deg,var(--crow-bg-surface),var(--crow-accent-subtle))}
+.market-cover.graph{background:repeating-linear-gradient(90deg,var(--crow-bg-surface),var(--crow-bg-surface) 14px,var(--crow-border) 15px)}
+.market-card small,.market-page small{color:var(--crow-accent-lavender)}
+.market-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+.market-form label{display:flex;flex-direction:column;gap:.3rem}
+.market-form fieldset label{flex-direction:row;align-items:center}
+.market-page input,.market-page select,.market-page button{border:1px solid var(--crow-border);border-radius:7px;padding:.5rem;background:var(--crow-bg-surface);color:var(--crow-text-primary)}
+.market-page button{cursor:pointer}
+.market-page button:disabled{opacity:.55;cursor:not-allowed}
+.market-reader{width:100%;height:65vh;border:1px solid var(--crow-border);border-radius:8px;margin:1rem 0}
+@media(max-width:600px){.market-form{grid-template-columns:1fr}.market-grid{grid-template-columns:1fr}}

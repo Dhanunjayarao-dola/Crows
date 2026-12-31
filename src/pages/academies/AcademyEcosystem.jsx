@@ -5,6 +5,7 @@ import { listInstitutes } from '../../lib/dataAdapter';
 import { studyDate } from '../../lib/studyDate';
 import { uploadStudyDocument } from '../../lib/study/service';
 import { useAuth } from '../../context/AuthContext';
+import { market } from '../../lib/marketplace/service';
 import { useLoad, dateTime, TaxonomySelect } from '../learning/HourlyPages';
 import './academy.css';
 
@@ -54,6 +55,10 @@ export function Storefront({institute}) {
  <p key={n}>{f.handle?<Link to={'/creators/'+f.handle}>{f.handle}</Link>:'Faculty member'} · {data?.[0]?.find(c=>c.id===f.courseId)?.title||'Course'}</p>)}</div>}
  </section>;
 }
+function PaidCourseLink({batch}) {
+ const {data}=useLoad(()=>market.link('course',batch),[batch]);
+ return data?<Link to={'/market/offers/'+data}>View test checkout</Link>:<span>Paid checkout unavailable</span>;
+}
 function CourseCards({courses,onChange}) {
  const [error,setError]=useState('');
  async function enrol(id,cancel){try{await academy.enrol(id,cancel);onChange();}catch(e){setError(e.message);}}
@@ -71,7 +76,8 @@ function CourseCards({courses,onChange}) {
  catch(e){setError(e.message);}}}>Mark complete</button>}</p>)}</div>)}</details>
  {c.batches?.map(b=><p key={b.id}>{b.name} · {b.startsOn} – {b.endsOn} {' '}
  {b.enrolment?<><span>{b.enrolment}</span> <button onClick={()=>enrol(b.id,true)}>Cancel</button></>:
- c.status==='published'&&!c.staff&&<button onClick={()=>enrol(b.id,false)}>{Number(c.priceInr)?'Test-pending enrolment':'Enrol free'}</button>}</p>)}
+ c.status==='published'&&!c.staff&&(Number(c.priceInr)?(c.enrolled?<Link to="/my-courses">Open My Courses</Link>:<PaidCourseLink batch={b.id}/>):
+ <button onClick={()=>enrol(b.id,false)}>Enrol free</button>)}</p>)}
  </article>)}</div>;
 }
 const fields={
@@ -119,7 +125,8 @@ export function AcademyWorkspace() {
  {batches.map(b=><section className="academy-section" key={b.id}><h2>{b.courseTitle} · {b.name}</h2>
  <p>{b.startsOn} – {b.endsOn}</p>
  {b.staff&&<Link to={'/assessments/new?courseId='+b.courseId+'&batchId='+b.id}>Create batch assessment</Link>}
- {b.classes?.map(c=><p key={c.id}><Link to={'/classrooms/'+c.id}>{c.title}</Link> · {dateTime(c.startsAt)}</p>)}
+ {b.classes?.map(c=><p key={c.id}><Link to={'/classrooms/'+c.id}>{c.title}</Link> · {dateTime(c.startsAt)}
+ {b.staff&&<> · <Link to={'/market/bookings?session='+c.id}>Booking management</Link></>}</p>)}
  {b.announcements?.map(a=><p key={a.id}>{a.body}</p>)}
  {b.assignments?.map(a=><article className="learn-card" key={a.id}><strong>{a.title}</strong><p>{a.instructions} · Due {dateTime(a.dueAt)}</p>
  {a.submissions?.map(s=><div key={s.studentId}><p>{s.body} {s.grade!=null&&'· '+s.grade+' · '+(s.feedback||'')}</p>

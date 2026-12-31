@@ -1,5 +1,21 @@
 # CROW Development Status
 
+**Phase 7 source checkpoint — conditional.** Marketplace discovery, listing
+management, checkout simulation, purchase access, booking management, earnings
+and financial administration are implemented locally. Migration 013 passed a
+hosted rollback-only rehearsal with transaction-local claims. Its rehearsal
+SHA-256 is `4CCE4980117A1C465A0F529F00F333EB707B00DB67B48AD078CF2B398F9C69ED`.
+An independent read-only query confirmed marketplace tables absent, three
+Auth users, nine exams and migration history 001–012. Permanent migration
+and Edge deployment await approval. No payment gateway was activated.
+
+The application suite passed 120/120 tests and the production build passed
+with chunk-size warnings. The original logo matches the Git blob. Hosted
+authenticated checkout, true capacity races, gateway test payments, webhook
+delivery and refund reconciliation remain pending. Real payments, withdrawals
+and settlements remain disabled. See [Phase 7 architecture](docs/PHASE_7_ARCHITECTURE.md)
+and [payment integration](docs/PAYMENT_INTEGRATION.md).
+
 **Consolidated hosted acceptance — conditional.** The independent authenticated
 HTTP checkpoint passed 26/26, and final regression passed 91/91 with a successful
 production build. The scoped test content and Storage objects were removed,

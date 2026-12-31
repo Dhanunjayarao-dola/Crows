@@ -82,9 +82,9 @@ export const NAVIGATION_ITEMS = [
     label: 'Resources',
     path: '/resources',
     icon: 'BookOpen',
-    phase: 3,
-    available: false,
-    description: 'Original notes, formula sheets, and PYQ explanations marketplace.',
+    phase: 7,
+    available: true,
+    description: 'Educational marketplace and purchased resources.',
   },
   {
     id: 'job-information',

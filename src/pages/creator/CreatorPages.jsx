@@ -548,11 +548,14 @@ export function CreatorSpacePage() {
       </details>
       <section className="border-t border-[var(--crow-border)] pt-5">
         <h2 className="font-semibold">Create & Share</h2>
+          <p className="my-2 text-sm"><Link className="underline" to="/market/sell">Manage resource listings</Link> ·
+            {' '}<Link className="underline" to="/market/bookings">Manage learning bookings</Link> ·
+            {' '}<Link className="underline" to="/market/earnings">Earnings</Link></p>
         <p className="text-xs text-[var(--crow-text-secondary)] mt-1">Publishing and hosting become available in the phases below.</p>
         <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3 my-4">
           {[
             ['Daily Briefing', 3], ['Hourly Learning', 5],
-            ['Educational resource', 3], ['Roadmap or timetable', 2], ['Group discussion', 5],
+              ['Educational resource', 7], ['Roadmap or timetable', 2], ['Group discussion', 5],
           ].map(([name, phase]) => (
             <li key={name} className="flex justify-between items-center py-2 text-sm">
               {name}<Badge>Phase {phase}</Badge>

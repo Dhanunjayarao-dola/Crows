@@ -72,3 +72,24 @@ listed physical backups and PITR disabled.
 - Real payments and settlements remain disabled pending Phase 7.
 
 See [production readiness](PRODUCTION_READINESS.md) and [Phase 6 architecture](PHASE_6_ARCHITECTURE.md).
+## Phase 7 marketplace acceptance
+
+- Passed locally: 120/120 automated tests and production build, with chunk-size
+  warnings. Original logo Git blob unchanged.
+- Passed in a hosted rollback-only transaction: Migration 013 and its
+  transaction-local authorization and simulated financial assertions. The
+  independent post-rollback query found no marketplace tables, history
+  001–012, three Auth users and nine exams. Rehearsal checksum is recorded in
+  DEVELOPMENT_STATUS.md.
+- Pending: permanent migration approval, Edge deployment, authenticated HTTP
+  checkout and isolation, independent concurrent capacity and package tests,
+  gateway sandbox checkout, webhook replay and refund confirmation. Sequential
+  SQL tests do not establish concurrency or genuine gateway behavior.
+- Pending: configure Razorpay test credentials and webhook directly in the
+  trusted backend with owner authorization. Verify provider minimums, fees,
+  tax treatment, seller KYC and Route eligibility before commercial launch.
+- Real payments, withdrawals and settlements remain disabled. Review proposed
+  cancellation and refund policies before activation. Scheduled notification
+  delivery and production reconciliation operations require implementation
+  and validation. Prior physical media, faculty lifecycle and natural token
+  refresh limitations remain open.

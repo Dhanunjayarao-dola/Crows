@@ -599,6 +599,8 @@ export function AcademyDashboardPage() {
           <p className="mt-1 text-sm text-[var(--crow-text-secondary)]">
             Least-privilege institute administration and faculty assignment foundation.
           </p>
+          <Link className="text-sm underline" to="/market/sell">Marketplace listings</Link> ·
+          {' '}<Link className="text-sm underline" to="/market/earnings">Academy earnings</Link>
         </div>
 
         {memberships.length > 1 && (

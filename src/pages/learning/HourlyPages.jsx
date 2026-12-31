@@ -5,6 +5,8 @@ import { EXAMS, SUBJECTS, LANGUAGES, getExamBySlug, getSubjectBySlug } from '../
 import { learning } from '../../lib/learning/service';
 import { getStudySnapshot } from '../../lib/study/service';
 import { studyDate } from '../../lib/studyDate';
+import { market } from '../../lib/marketplace/service';
+import { rpc } from '../../lib/database';
 import './learning.css';
 
 export function useLoad(load, deps=[]) {
@@ -101,6 +103,11 @@ export function HourlyDetailPage() {
   const {id}=useParams(), {user}=useAuth(), {data,error,reload}=useLoad(()=>learning.list(id),[id]);
   const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[rating,setRating]=useState(5),[feedback,setFeedback]=useState('');
   const s=data?.[0];
+  const [offer,setOffer]=useState(null);
+  const [access,setAccess]=useState(false);
+  useEffect(()=>{let active=true;if(s&&Number(s.priceInr)>0){market.link('session',id).then(x=>{if(active)setOffer(x);}).catch(()=>{});
+    rpc('crow_class_access',{p_id:id}).then(()=>{if(active)setAccess(true);}).catch(()=>{});}
+    return()=>{active=false;};},[id,s?.priceInr]);
   async function run(fn){setBusy(true);setMessage('');try{const r=await fn();setMessage(typeof r==='string'?r:'Saved.');reload();}
     catch(e){setMessage(e.message);}finally{setBusy(false);}}
   if(error)return <p role="alert">{error}</p>;
@@ -116,7 +123,8 @@ export function HourlyDetailPage() {
       s.booking==='confirmed'||s.booking==='test_pending'?<>
         <p>Booking {s.booking}</p>{s.booking==='confirmed'&&<Link to={'/classrooms/'+id}>Open classroom</Link>}
         <button disabled={busy} onClick={()=>run(()=>learning.book(id,true))}>Cancel booking</button>
-      </>:<button disabled={busy||s.status!=='open'} onClick={()=>run(()=>learning.book(id))}>{Number(s.priceInr)>0?'Create test-pending booking':'Book free session'}</button>}
+      </>:Number(s.priceInr)>0?(access?<Link to={'/classrooms/'+id}>Open classroom</Link>:offer?<Link to={'/market/offers/'+offer}>View test checkout</Link>:<p>Paid checkout is unavailable until a marketplace listing is published.</p>):
+      <button disabled={busy||s.status!=='open'} onClick={()=>run(()=>learning.book(id))}>Book free session</button>}
     {!owner&&s.booking==='confirmed'&&s.classroomState==='ended'&&<form onSubmit={e=>{e.preventDefault();run(()=>learning.feedback(id,rating,feedback));}}>
       <label>Rating<input type="number" min="1" max="5" value={rating} onChange={e=>setRating(Number(e.target.value))}/></label>
       <label>Feedback<input value={feedback} onChange={e=>setFeedback(e.target.value)}/></label><button>Send feedback</button></form>}

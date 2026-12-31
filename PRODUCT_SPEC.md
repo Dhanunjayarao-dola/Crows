@@ -1,6 +1,13 @@
-# CROW --- PRODUCT_SPEC.md --- V5.6 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.7 consolidated implementation specification
 
 ### Change history
+
+- V5.7 — Phase 7 marketplace, configurable pricing and commission snapshots,
+  session packages, server-authoritative orders, entitlements, refunds and
+  financial reporting. Simulated and Razorpay test environments are distinct.
+  Production payments, withdrawals and settlements remain disabled. See
+  [Phase 7 architecture](docs/PHASE_7_ARCHITECTURE.md) and
+  [financial rules](docs/FINANCIAL_BUSINESS_RULES.md).
 
 - V5.6 — Phase 6 academy ecosystem. Extend existing institutes, memberships, shared classrooms and assessments with verified storefronts, structured courses, batches, enrolment and private teaching materials. Academy verification requires platform review. Paid enrolment remains test-pending until Phase 7 payment integration. See [Phase 6 architecture](docs/PHASE_6_ARCHITECTURE.md).
 

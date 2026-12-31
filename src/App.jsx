@@ -41,6 +41,7 @@ import { AcademyWorkspace, AcademyReview, MyCourses } from './pages/academies/Ac
 const AcademyPdfPage = lazy(() => import('./pages/academies/AcademyPdfPage').then(m=>({default:m.AcademyPdfPage})));
 import { HourlyPage, NewHourlyPage, HourlyDetailPage } from './pages/learning/HourlyPages';
 import { AssessmentPage, NewAssessmentPage, AttemptPage } from './pages/learning/AssessmentPages';
+import { MarketPage, MarketOfferPage, MarketLibraryPage, MarketSellerPage, MarketEarningsPage, MarketAdminPage, MarketBookingsPage } from './pages/marketplace/MarketPages';
 const ClassroomPage = lazy(() => import('./pages/learning/ClassroomPage').then(m => ({ default:m.ClassroomPage })));
 
 const queryClient = new QueryClient({
@@ -114,6 +115,13 @@ export function CrowRoutes() {
         <Route path="/study" element={<StudyWorkspacePage />} />
         <Route path="/library" element={<Navigate to="/study" replace />} />
         <Route path="/study/documents/:id" element={<Suspense fallback={<LoadingState label="Opening PDF reader..." />}><PdfReaderPage /></Suspense>} />
+        <Route path="/resources" element={<MarketPage />} />
+        <Route path="/market/offers/:id" element={<MarketOfferPage />} />
+        <Route path="/market/library" element={<MarketLibraryPage />} />
+        <Route path="/market/sell" element={<MarketSellerPage />} />
+        <Route path="/market/earnings" element={<MarketEarningsPage />} />
+        <Route path="/market/bookings" element={<MarketBookingsPage />} />
+        <Route path="/market/admin" element={<MarketAdminPage />} />
 
         {/* Creator Space & Public Profiles */}
         <Route path="/creator" element={<CreatorRoute><CreatorSpacePage /></CreatorRoute>} />
