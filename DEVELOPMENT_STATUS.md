@@ -1,10 +1,28 @@
 # CROW Development Status
 
+**Consolidated hosted acceptance — conditional.** The independent authenticated
+HTTP checkpoint passed 26/26, and final regression passed 91/91 with a successful
+production build. The scoped test content and Storage objects were removed,
+creator privacy restored, and the labelled broadcast ended. All three existing
+Auth accounts and 63 taxonomy records remain. Physical media, independent
+faculty lifecycle and sufficient-identity capacity races, viewer-side sharing
+revocation, and a directly observed automatic token refresh remain outstanding.
+See [the consolidated acceptance checklist](docs/OUTSTANDING_ACCEPTANCE.md).
+
 **Phase 6 — conditionally accepted for development.** Migration 012 was applied once and recorded; local and hosted history match 001–012. The academy-material function is deployed. All 20 academy tables have RLS and no direct client grants. The private PDF bucket remains private. Anonymous HTTP requests to the catalog, signing RPC and Edge Function returned 401. PostgreSQL claim-based authorization checks passed. Two independent database connections raced distinct eligible learners for one seat, producing one confirmation and one capacity rejection. The labelled fixtures were removed.
 
 The final application regression passed 91/91 tests. The production build passed with chunk-size warnings. The CROW logo matches the original Git blob.
 
-Independent authenticated HTTP and browser acceptance remains pending because no signed-in CROW session was available in the accessible browser. Existing application record and policy fingerprints matched. The Auth fingerprint changed after the initial post-migration check, which includes Auth's mutable updated timestamp. Both users remain confirmed and unbanned; no migration or fixture SQL writes Auth users. The cause of the timestamp change was not independently established. Automatic token refresh and earlier physical media and cross-account checks remain pending. See [Phase 6 architecture](docs/PHASE_6_ARCHITECTURE.md) and [outstanding acceptance](docs/OUTSTANDING_ACCEPTANCE.md).
+At the initial Phase 6 checkpoint independent authenticated HTTP and browser
+acceptance was pending. The later consolidated run passed 26/26 independent
+authenticated HTTP checks, with remaining limitations listed above. Existing
+application record and policy fingerprints matched at the initial checkpoint.
+The Auth fingerprint changed after the initial post-migration check, which
+includes Auth's mutable updated timestamp. Both users at that checkpoint
+remained confirmed and unbanned; no migration or fixture SQL writes Auth users.
+The cause of the timestamp change was not independently established. See
+[Phase 6 architecture](docs/PHASE_6_ARCHITECTURE.md) and
+[outstanding acceptance](docs/OUTSTANDING_ACCEPTANCE.md).
 
 **Phase 5 — conditionally accepted.** Migrations 010–011 passed rollback rehearsal and were applied to CROW Project. History matches 001–011. Classroom and live-room functions are deployed. Role-claim checks covered booking, annotation revocation, removal, answer protection and scoring. Two independent PostgreSQL connections raced a duplicate booking: one succeeded, one was rejected. The temporary fixture was removed. Independent authenticated HTTP classroom workflows, distinct-learner capacity races, physical media, screen sharing, moderation and automatic token refresh remain pending. 89/89 application tests passed and the production build passed with chunk warnings. See [Phase 5 architecture](docs/PHASE_5_ARCHITECTURE.md).
 
