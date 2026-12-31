@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { EXAMS, SUBJECTS, LANGUAGES } from '../../config/taxonomy';
 import { community, searchCommunity, uploadCommunityPdf, removeUnlinkedPdf, communityPdf,
@@ -40,29 +40,6 @@ const examRows = EXAMS.map(x => [x.slug, x.name]);
 const subjectRows = SUBJECTS.map(x => [x.slug, x.name]);
 const languageRows = LANGUAGES.map(x => [x.code, x.name]);
 function Notice({ text }) { return text ? <p role="alert" className="community-notice">{text}</p> : null; }
-export function SearchBar() {
-  const navigate=useNavigate();
-  const [q, setQ] = useState(''), [suggestions, setSuggestions] = useState([]), [focused, setFocused] = useState(false);
-  useEffect(() => {
-    let active = true;
-    if (q.trim().length < 2 || !focused) { setSuggestions([]); return; }
-    const timer = setTimeout(() => searchCommunity(q.trim()).then(r => { if (active) setSuggestions(r.slice(0, 5)); })
-      .catch(() => { if (active) setSuggestions([]); }), 200);
-    return () => { active = false; clearTimeout(timer); };
-  }, [q, focused]);
-  return <form className="community-searchbar" action="/search" onSubmit={e => {
-    e.preventDefault(); const term = q.trim(); if (!term) return;
-    setFocused(false); navigate('/search?q=' + encodeURIComponent(term));
-  }}>
-    <input type="search" aria-label="Global search" placeholder="Search CROW learning and community"
-      value={q} onChange={e => setQ(e.target.value)} onFocus={() => setFocused(true)}
-      onBlur={() => setTimeout(() => setFocused(false), 150)} />
-    <button type="submit" aria-label="Search">Search</button>
-    {focused && suggestions.length > 0 && <div className="community-suggestions">{suggestions.map(r =>
-      <Link key={r.category + r.id} to={r.path} onClick={() => { setQ(''); setFocused(false); }}>{r.title} <small>{r.category}</small></Link>)}
-    </div>}
-  </form>;
-}
 export function SearchPage() {
   const [params, setParams] = useSearchParams(), a = useAction();
   const q = params.get('q') || '', filters = Object.fromEntries([...params].filter(([k]) => k !== 'q'));

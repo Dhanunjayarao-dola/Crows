@@ -48,8 +48,11 @@ export function MarketDiscovery() {
 }
 export function MarketPage() {
   const {data,error}=useFetch(()=>market.catalog());
+  const [params,setParams]=useSearchParams();
   const [search,setSearch]=useState(''),[exam,setExam]=useState(''),[subject,setSubject]=useState(''),
-    [category,setCategory]=useState(''),[language,setLanguage]=useState('');
+    [language,setLanguage]=useState('');
+  const category=params.get('category')||'';
+  const setCategory=value=>{const next=new URLSearchParams(params);if(value)next.set('category',value);else next.delete('category');setParams(next,{replace:true});};
   const rows=(data||[]).filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&
     (!category||x.category===category)&&(!language||x.language===language)&&
     [x.title,x.description,x.topic].join(' ').toLowerCase().includes(search.toLowerCase()));

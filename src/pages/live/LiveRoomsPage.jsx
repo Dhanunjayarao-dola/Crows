@@ -28,11 +28,12 @@ export function LiveRoomCard({room}) {
     {room.fixture&&<small>Local simulation</small>}
   </Link>;
 }
-export function LiveDiscovery() {
+export function LiveDiscovery({ publishedOnly=false }) {
   const {rooms,error}=useRooms();
+  const visible=publishedOnly?rooms.filter(r=>!r.fixture):rooms;
   return <section className="live-discovery" aria-labelledby="live-discovery">
     <div className="live-heading"><h2 id="live-discovery">Live Study Rooms</h2><Link to="/study-rooms">View rooms</Link></div>
-    {rooms.length?<div className="live-card-strip">{rooms.map(r=><LiveRoomCard key={r.id} room={r}/>)}</div>:
+    {visible.length?<div className="live-card-strip">{visible.map(r=><LiveRoomCard key={r.id} room={r}/>)}</div>:
       <p>{error?'Live rooms are currently unavailable.':'No live or scheduled rooms right now.'}</p>}
   </section>;
 }

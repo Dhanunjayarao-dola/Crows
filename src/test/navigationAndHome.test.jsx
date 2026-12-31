@@ -29,7 +29,7 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     await loginAsDevSample('dev-user-student-1');
     renderAppAt('/');
 
-    await screen.findByRole('heading', { level: 1, name: 'Daily Briefings' });
+    await screen.findByRole('heading', { level: 1, name: 'Discover on CROW' });
 
     const sidebar = within(screen.getByRole('complementary', { name: /Primary sidebar navigation/i }));
 
@@ -47,10 +47,10 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     expect(sidebar.getByRole('link', { name: /Hourly Learning/i })).not.toHaveTextContent(/Ph 5/i);
   });
 
-  it('allows Student Home to explore examinations outside selected target categories', async () => {
+  it('allows briefing discovery to explore examinations outside selected target categories', async () => {
     const user = userEvent.setup();
     await loginAsDevSample('dev-user-student-1');
-    renderAppAt('/');
+    renderAppAt('/briefings');
 
     await user.click(await screen.findByRole('button', { name: 'My exams' }));
     const feed = () => screen.getAllByRole('article').map(a => a.textContent).join(' ');
@@ -60,7 +60,7 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
     await waitFor(()=>expect(feed()).toContain('UPSC CSE'));
     expect(screen.getByRole('option', { name: 'Banking (IBPS / SBI)' })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Examination'), 'banking');
-    expect(await screen.findByText(/No previews match/)).toBeInTheDocument();
+    expect(await screen.findByText(/No briefings match/)).toBeInTheDocument();
     await user.click(screen.getByText('Clear filters'));
     await waitFor(()=>expect(feed()).toContain('RRB JE'));
   });
@@ -68,7 +68,7 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
   it('leads with fictional teaching previews and excludes personal records', async () => {
     const user = userEvent.setup();
     await loginAsDevSample('dev-user-student-1');
-    renderAppAt();
+    renderAppAt('/briefings');
     await screen.findByText('Fictional development previews');
     const main = within(screen.getByRole('main'));
     expect(main.getByRole('heading', { level: 1 })).toHaveTextContent('Daily Briefings');
@@ -89,7 +89,7 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
 
   it('keeps future discovery destinations visible alongside portrait briefing previews', async () => {
     await loginAsDevSample('dev-user-student-1');
-    renderAppAt();
+    renderAppAt('/briefings');
     await screen.findByRole('heading', { name: 'Daily Briefings' });
     const main = within(screen.getByRole('main'));
     expect(main.getByRole('heading', { name: 'Live Study Rooms' })).toBeVisible();
@@ -99,6 +99,30 @@ describe('Navigation, Student Home & Phase 1 Scope Boundaries', () => {
       expect(within(main.getByRole('navigation',{name:'More discovery'})).getByRole('link',{name})).toHaveAttribute('href',path);
     }
     await waitFor(()=>expect(main.getAllByRole('article')).toHaveLength(6));
+  });
+
+  it('leads Home with live discovery and honest empty video states', async () => {
+    await loginAsDevSample('dev-user-student-1');
+    renderAppAt('/');
+    const main=within(await screen.findByRole('main'));
+    await main.findByRole('heading',{name:'Discover on CROW'});
+    const live=main.getByRole('heading',{name:'Live Study Rooms'});
+    const briefings=main.getByRole('heading',{name:'Daily Briefings'});
+    expect(live.compareDocumentPosition(briefings)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(await main.findByText('No published Daily Briefings yet.')).toBeVisible();
+    expect(main.queryByRole('link',{name:/Watch Two paths/})).toBeNull();
+    expect(main.queryByText(/Today.s Preparation|Manual log|Upcoming Targets/)).toBeNull();
+    for(const [name,path] of [['Public Interaction Box','/qa'],['Assessments','/assessments'],
+      ['Published roadmaps','/resources?category=roadmap'],['Job and recruitment hub','/jobs']]) {
+      expect(main.getByRole('link',{name})).toHaveAttribute('href',path);
+    }
+  });
+
+  it('returns completed onboarding to discovery Home', async () => {
+    await loginAsDevSample('dev-user-student-1');
+    renderAppAt('/onboarding');
+    expect(await screen.findByRole('heading',{name:'Discover on CROW'})).toBeVisible();
+    expect(screen.queryByRole('heading',{name:'Student Onboarding & Preparation Profile'})).toBeNull();
   });
 
   it('rolls the study date at Indian midnight independent of the system timezone', () => {

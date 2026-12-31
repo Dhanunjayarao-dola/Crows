@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { videoStorage } from '../_shared/video-storage.js';
+import { briefingUploadLimit } from '../_shared/upload-limits.js';
 
 const env=(name:string)=>Deno.env.get(name)??'';
 const origin=env('CROW_APP_ORIGIN');
@@ -31,7 +32,7 @@ Deno.serve(async req=>{
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id||''))
       return reply({error:'Invalid request'},400);
     if(body.action==='upload') {
-      if(!Number.isSafeInteger(body.size)||body.size<1||body.size>104857600||
+      if(!Number.isSafeInteger(body.size)||body.size<1||body.size>briefingUploadLimit(env('CROW_BRIEFING_MAX_UPLOAD_BYTES'))||
         !['video/mp4','video/webm','video/quicktime'].includes(body.type))
         return reply({error:'Invalid video'},400);
       const {data:key,error}=await client.rpc('crow_briefing_reserve',{

@@ -38,7 +38,7 @@ import {
 import { CrowLogo } from '../brand/CrowLogo';
 import { Badge } from '../ui/Primitives';
 import { TimerWidget } from '../study/TimerWidget';
-import { SearchBar } from '../../pages/community/CommunityPages';
+import { SearchBar } from './SearchBar';
 import { community } from '../../lib/community/service';
 
 const ICON_MAP = {
@@ -455,6 +455,10 @@ export function AppShell() {
           <div className="mx-auto max-w-[1360px]">
             {serviceError && <p role="alert">{serviceError} <button onClick={() => setServiceError('')}>Dismiss</button></p>}
             <Outlet />
+            <footer className="mt-8 flex flex-wrap gap-4 border-t border-[var(--crow-border)] py-4 text-xs text-[var(--crow-text-secondary)]">
+              <Link to="/information/terms">Terms</Link><Link to="/information/privacy">Privacy</Link>
+              <Link to="/information/community">Community guidelines</Link><Link to="/information/support">Support</Link>
+            </footer>
           </div>
         </main>
       </div>

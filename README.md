@@ -4,6 +4,8 @@ Study room for aspirants, share knowledge, roadmaps, Notes, PDFs, hourly tutions
 
 ## CROW — Learn. Teach. Discuss. Grow.
 
+For Free Early Access launch gates, hosting, monitoring and recovery, see [Phase 9 readiness](docs/PHASE_9_READINESS.md) and the [operations handover](docs/OPERATIONS.md). Public deployment is not yet approved.
+
 A desktop-first collective learning and preparation ecosystem for Indian competitive examination aspirants, independent educators, and coaching institutions.
 
 ### Phase 1 (Foundation) Stack

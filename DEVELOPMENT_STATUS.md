@@ -1,5 +1,13 @@
 # CROW Development Status
 
+## Phase 9 — Free Early Access readiness
+
+Home now routes completed students to discovery, with live landscape rooms first and portrait Daily Briefings. Empty states reflect the hosted development content. Signed-in desktop and a mobile-sized Home were inspected. Preparation remains separate.
+
+The final local suite passed 129/129 across 19 files. The production build succeeded with remaining large PDF, LiveKit and main chunk warnings. The dependency audit reported zero vulnerabilities. Local static-shell load measurements do not establish hosted capacity.
+
+Public launch remains **NO-GO**. Separate production infrastructure, SMTP, tested recovery, scoped staff provisioning, monitoring and outstanding independent/device acceptance remain required. Natural token refresh remains pending. No production deployment, hosted migration, record changes or payment activation occurred. See [Phase 9 readiness](docs/PHASE_9_READINESS.md) and [operations](docs/OPERATIONS.md).
+
 **Phase 8 hosted acceptance — conditional.**
 Implemented Public Interaction Box, Job and Recruitment Hub, unified search,
 notification preferences and scoped moderation. See

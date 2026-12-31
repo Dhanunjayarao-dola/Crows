@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { LiveDiscovery } from '../live/LiveRoomsPage';
 import { HourlyDiscovery } from '../learning/HourlyPages';
@@ -33,7 +34,7 @@ export function BriefingCard({item, onChange}) {
     <Link ref={anchor} to={'/briefings/'+item.id+(params.size?'?'+params.toString():'')} aria-label={'Watch '+item.title} className="block">
       <div className="briefing-art-wrap"><BriefingArt item={art} />
         <span className="briefing-play" aria-hidden="true"><Play size={15} fill="currentColor"/></span>
-        {poster&&<img className="briefing-poster" src={poster} alt="" onError={()=>setPoster(null)}/>}</div>
+        {poster&&<img className="briefing-poster" src={poster} alt="" loading="lazy" decoding="async" onError={()=>setPoster(null)}/>}</div>
     </Link>
     <p className="mt-3 text-xs text-[var(--crow-accent-lavender)]">{getExamBySlug(item.exam)?.name} · {getSubjectBySlug(item.subject)?.name}</p>
     <h2 className="mt-1 font-bold leading-snug">{item.title}</h2>
@@ -46,22 +47,40 @@ export function formatDuration(seconds) {
   const n=Math.max(0,Number(seconds)||0);
   return String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0');
 }
-export function StudentHomePage() {
+export function DiscoveryHomePage() {
+  return <div className="discovery-home">
+    <header className="discovery-heading"><p>Explore CROW</p><h1>Discover on CROW</h1>
+      <span>Educational sessions, short lessons and resources for your examinations.</span></header>
+    <LiveDiscovery publishedOnly />
+    <StudentHomePage embedded />
+    <HourlyDiscovery />
+    <AcademyDiscovery />
+    <MarketDiscovery />
+    <nav aria-label="More discovery" className="discovery-links">
+      <Link to="/qa">Public Interaction Box</Link><Link to="/assessments">Assessments</Link>
+      <Link to="/resources">Educational resources</Link><Link to="/resources?category=roadmap">Published roadmaps</Link>
+      <Link to="/jobs">Job and recruitment hub</Link><Link to="/search">Global search</Link>
+    </nav>
+  </div>;
+}
+
+export function StudentHomePage({ embedded=false }) {
   const {user,backendStatus}=useAuth();
   const [params,setParams]=useSearchParams();
-  const [items,setItems]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+  const client=useQueryClient();
+  const [limit,setLimit]=useState(12);
   const [topic,setTopic]=useState('');
   const exam=params.get('exam')||'',subject=params.get('subject')||'',language=params.get('language')||'',
     category=params.get('category')||'',mine=params.has('mine');
-  useEffect(()=>{
-    let active=true;setLoading(true);setError('');
-    listBriefings(user,{exam,subject,language,category}).then(rows=>{
-      if(active){
-        setItems(rankBriefings(mine?rows.filter(b=>user.targetExamSlugs?.includes(b.exam)):rows,user));
-      }
-    }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});
-    return ()=>{active=false;};
-  },[user,exam,subject,language,category,mine]);
+  const key=['briefing-discovery',user.id,exam,subject,language,category,mine,embedded,
+    user.targetExamSlugs,user.targetSubjectSlugs,user.preferredLanguages];
+  const feed=useQuery({queryKey:key,queryFn:async()=>{
+    const rows=await listBriefings(user,{exam,subject,language,category});
+    const published=embedded?rows.filter(b=>!b.fixture && b.status==='published'):rows;
+    return rankBriefings(mine?published.filter(b=>user.targetExamSlugs?.includes(b.exam)):published,user);
+  }});
+  const items=feed.data||[], loading=feed.isPending, error=feed.error?.message||'';
+  useEffect(()=>{setLimit(12);},[exam,subject,language,category,mine,topic]);
   function change(key,value){
     const next=new URLSearchParams(params);
     if(key==='mine')next.delete('exam');
@@ -70,14 +89,15 @@ export function StudentHomePage() {
     setParams(next,{replace:true});
   }
   const matches=items.filter(b=>[b.topic,b.title,b.description].some(s=>s?.toLowerCase().includes(topic.trim().toLowerCase())));
-  const update=(id,patch)=>setItems(old=>{
+  const update=(id,patch)=>client.setQueryData(key,old=>{
+    if(!old)return old;
     const creator=old.find(b=>b.id===id)?.creatorId;
     return old.map(b=>b.id===id?{...b,...patch}:patch.following!==undefined&&b.creatorId===creator?{...b,following:patch.following}:b);
   });
-  return <div className="briefings">
+  return <section className="briefings">
     <div className="flex flex-wrap items-center gap-3">
-      <h1 className="text-2xl font-bold">Daily Briefings</h1>
-      {!backendStatus.isLiveBackend&&<span className="text-xs text-[var(--crow-accent-lavender)]">Fictional development previews</span>}
+      {embedded?<h2 className="text-xl font-bold">Daily Briefings</h2>:<h1 className="text-2xl font-bold">Daily Briefings</h1>}
+      {!embedded&&!backendStatus.isLiveBackend&&<span className="text-xs text-[var(--crow-accent-lavender)]">Fictional development previews</span>}
       <Link to="/revision-collections" className="ml-auto text-sm underline">Revision collections</Link>
     </div>
     <p className="text-sm text-[var(--crow-text-secondary)] mt-1">Discover short educational lessons across competitive examinations.</p>
@@ -99,16 +119,14 @@ export function StudentHomePage() {
     </div>
     {error&&<p role="alert">{error}</p>}
     {loading?<p role="status">Loading briefings…</p>:matches.length?
-      <div className="briefing-grid">{matches.map(item=><BriefingCard key={item.id} item={item} onChange={update}/>)}</div>:
-      !error&&<p className="py-8 text-sm" role="status">No previews match these filters. <button className="underline" onClick={()=>{setParams({});setTopic('');}}>Clear filters</button></p>}
-    <LiveDiscovery />
-    <HourlyDiscovery />
-    <AcademyDiscovery />
-    <MarketDiscovery />
+      <><div className="briefing-grid" aria-label="Daily Briefings videos">{matches.slice(0,limit).map(item=><BriefingCard key={item.id} item={item} onChange={update}/>)}</div>
+        {matches.length>limit&&<button className="underline text-sm" onClick={()=>setLimit(n=>n+12)}>Show more briefings</button>}</>:
+      !error&&<p className="py-4 text-sm" role="status">{embedded&&!exam&&!subject&&!language&&!category&&!topic&&!mine?'No published Daily Briefings yet.':'No briefings match these filters.'} <button className="underline" onClick={()=>{setParams({});setTopic('');}}>Clear filters</button></p>}
+    {!embedded&&<><LiveDiscovery /><HourlyDiscovery /><AcademyDiscovery /><MarketDiscovery />
     <nav aria-label="More discovery" className="flex flex-wrap gap-5 mt-6 border-t border-[var(--crow-border)] py-5 text-sm">
       <Link to="/hourly-learning">Hourly Learning</Link><Link to="/academies">CROW Academies</Link>
       <Link to="/resources">Study resources</Link><Link to="/roadmaps">Roadmaps</Link><Link to="/qa">Community discussions</Link>
       <Link to="/jobs">Job and recruitment hub</Link><Link to="/search">Global search</Link>
-    </nav>
-  </div>;
+    </nav></>}
+  </section>;
 }

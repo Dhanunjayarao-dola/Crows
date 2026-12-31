@@ -6,12 +6,17 @@ const call=(name,args={})=>{
   if(!isSupabaseConfigured) throw Error('Marketplace requires the configured development backend.');
   return rpc(name,args);
 };
+// Public builds never expose development payment controls.
+const sandboxAvailable=()=>import.meta.env.DEV;
 export const market={
-  status:()=>call('crow_market_status'),
+  status:async()=>{const status=await call('crow_market_status');return sandboxAvailable()?status:{...status,simulation:false,gatewayTest:false};},
   catalog:(mine=false)=>call('crow_market_catalog',{p_mine:mine}),
   offer:p=>call('crow_market_offer',{p}),
-  order:(offer,request,provider='simulation')=>call('crow_market_order',{offer,request,provider}),
-  simulate:(rid,outcome,event_id)=>call('crow_market_simulate',{rid,outcome,event_id}),
+  order:(offer,request,provider='simulation')=>{
+    if(!sandboxAvailable()&&provider!=='simulation')throw Error('Test payments are disabled.');
+    return call('crow_market_order',{offer,request,provider});
+  },
+  simulate:(rid,outcome,event_id)=>{if(!sandboxAvailable())throw Error('Test payments are disabled.');return call('crow_market_simulate',{rid,outcome,event_id});},
   cancel:rid=>call('crow_market_cancel',{rid}),
   history:()=>call('crow_market_history'),
   review:(rid,rating,body)=>call('crow_market_review',{rid,rating,body}),
@@ -30,6 +35,7 @@ export const market={
     return data;
   },
   async gateway(id,action,details={}) {
+    if(!sandboxAvailable()) throw Error('Test payments are disabled.');
     const {data,error}=await supabase.functions.invoke('market-payments',{body:{id,action,...details}});
     if(error||!data) throw Error('Test gateway operation unavailable.');
     return data;

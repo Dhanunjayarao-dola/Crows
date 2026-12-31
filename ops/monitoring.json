@@ -1,0 +1,7 @@
+{
+  "thresholds": [70, 85, 95],
+  "quotas": {
+    "database_bytes": 524288000,
+    "storage_bytes": 1073741824
+  }
+}

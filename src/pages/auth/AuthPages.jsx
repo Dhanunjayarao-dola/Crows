@@ -88,6 +88,7 @@ export function LoginPage() {
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-4">
           <CrowLogo size="lg" showWordmark showTagline />
+          <div className="flex flex-wrap gap-4 text-sm"><Link to="/information/privacy">Privacy</Link><Link to="/information/terms">Terms</Link><Link to="/information/support">Support</Link></div>
           <p className="text-sm text-[var(--crow-text-secondary)]">
             A calm, preparation-first ecosystem connecting Indian competitive examination aspirants,
             peer educators, and verified coaching institutes.

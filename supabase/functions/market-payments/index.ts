@@ -1,5 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.120.0';
 import {verifyHmac} from '../_shared/market-crypto.js';
+import {sandboxPaymentsAllowed} from '../_shared/market-mode.js';
 
 // Test-only broker. No live key, transfer, settlement or withdrawal endpoint exists.
 const env=(name:string)=>Deno.env.get(name)||'';
@@ -9,7 +10,7 @@ const order=/^order_[A-Za-z0-9]+$/;
 const fail=(status=400)=>Response.json({error:'Payment operation unavailable'},{status,headers:{'Cache-Control':'no-store'}});
 Deno.serve(async req=>{
   const key=env('RAZORPAY_TEST_KEY_ID'),secret=env('RAZORPAY_TEST_KEY_SECRET');
-  if(env('CROW_RAZORPAY_TEST_ENABLED')!=='true'||!/^rzp_test_[A-Za-z0-9]+$/.test(key)||!secret) return fail(503);
+  if(!sandboxPaymentsAllowed(env('CROW_DEPLOYMENT_ENV'),env('CROW_RAZORPAY_TEST_ENABLED'),key,secret)) return fail(503);
   const origin=env('CROW_APP_ORIGIN');
   const webhook=!!req.headers.get('x-razorpay-signature');
   const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST,OPTIONS',

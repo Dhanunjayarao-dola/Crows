@@ -1,5 +1,7 @@
 # Production readiness
 
+**Phase 9: NO-GO for public launch.** See [current readiness assessment](PHASE_9_READINESS.md) and [operations handover](OPERATIONS.md) for launch gates, configuration, monitoring and recovery. The historical checkpoints below remain for traceability.
+
 Phase 2A–2G is conditionally accepted for development. Before production release, complete the following verification.
 
 - Run authenticated cross-account HTTP isolation checks for preparation records, private documents and public sharing/revocation using two controlled accounts.

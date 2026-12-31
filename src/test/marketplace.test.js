@@ -1,6 +1,16 @@
 import {describe,expect,it} from 'vitest';
 import {toPaise,rupees,commissionSplit,SimulatedPaymentProvider} from '../lib/marketplace/finance';
 import {verifyHmac} from '../../supabase/functions/_shared/market-crypto.js';
+import {sandboxPaymentsAllowed} from '../../supabase/functions/_shared/market-mode.js';
+
+it('denies the test payment broker unless explicitly enabled in development',()=>{
+  expect(sandboxPaymentsAllowed('production','true','rzp_test_example','example')).toBe(false);
+  expect(sandboxPaymentsAllowed(undefined,'true','rzp_test_example','example')).toBe(false);
+  expect(sandboxPaymentsAllowed('development','false','rzp_test_example','example')).toBe(false);
+  expect(sandboxPaymentsAllowed('development','true','rzp_live_example','example')).toBe(false);
+  expect(sandboxPaymentsAllowed('development','true','rzp_test_example',' ')).toBe(false);
+  expect(sandboxPaymentsAllowed('development','true','rzp_test_example','example')).toBe(true);
+});
 
 describe('market monetary amounts',()=>{
   it.each([['0',0],['5',500],['10.5',1050],['0.01',1],['199.99',19999]])('converts %s INR to integer paise',(v,n)=>{

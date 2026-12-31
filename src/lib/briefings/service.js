@@ -39,7 +39,7 @@ export async function briefingMedia(user,id) {
   return mediaRequest(id,'play');
 }
 export async function uploadBriefing(user,id,file,onProgress=()=>{}) {
-  if(!file||file.size>100*1024*1024||!file.size) throw new Error('Choose a video up to 100 MB.');
+  if(!file||file.size>50*1024*1024||!file.size) throw new Error('Choose a video up to 50 MB.');
   if(dev()) return (await local()).upload(user,id,file,onProgress);
   if(!['video/mp4','video/webm','video/quicktime'].includes(file.type)) throw new Error('Choose an MP4, WebM or QuickTime video.');
   const {url}=await mediaRequest(id,'upload',file.size,file.type);

@@ -1,11 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { StudyTimerProvider } from './context/StudyTimerContext';
-import { PreparationAnalyticsPage } from './pages/preparation/PreparationAnalyticsPage';
-import { StudyWorkspacePage } from './pages/study/StudyWorkspacePage';
-import { BriefingPlayerPage } from './pages/briefings/BriefingPlayerPage';
-import { RevisionCollectionsPage } from './pages/briefings/RevisionCollectionsPage';
-import { ModerationPage } from './pages/briefings/CreatorBriefings';
 const PdfReaderPage = lazy(() => import('./pages/study/PdfReaderPage').then(m => ({ default:m.PdfReaderPage })));
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NAVIGATION_ITEMS } from './config/navigation';
@@ -19,15 +14,7 @@ import {
   ResetPasswordPage,
   StudentOnboardingPage,
 } from './pages/auth/AuthPages';
-import { StudentHomePage } from './pages/home/StudentHomePage';
-import { MyPreparationPage } from './pages/preparation/MyPreparationPage';
-import { PreparationCalendarPage } from './pages/preparation/PreparationCalendarPage';
-import {
-  CreatorAnalyticsPage,
-  CreatorOnboardingPage,
-  CreatorPublicProfilePage,
-  CreatorSpacePage,
-} from './pages/creator/CreatorPages';
+import { DiscoveryHomePage, StudentHomePage } from './pages/home/StudentHomePage';
 import {
   AcademiesDiscoveryPage,
   AcademyDashboardPage,
@@ -35,15 +22,33 @@ import {
   AcademyPublicProfilePage,
 } from './pages/academies/AcademyPages';
 import { AccountSettingsPage } from './pages/account/AccountSettingsPage';
-import { CommunityPage, JobsPage, SearchPage, CommunityAdminPage } from './pages/community/CommunityPages';
 import { FuturePhasePage } from './pages/common/FuturePhasePage';
 import { LiveRoomsPage, LiveRoomPage, NewLiveRoom } from './pages/live/LiveRoomsPage';
 import { AcademyWorkspace, AcademyReview, MyCourses } from './pages/academies/AcademyEcosystem';
 const AcademyPdfPage = lazy(() => import('./pages/academies/AcademyPdfPage').then(m=>({default:m.AcademyPdfPage})));
 import { HourlyPage, NewHourlyPage, HourlyDetailPage } from './pages/learning/HourlyPages';
-import { AssessmentPage, NewAssessmentPage, AttemptPage } from './pages/learning/AssessmentPages';
 import { MarketPage, MarketOfferPage, MarketLibraryPage, MarketSellerPage, MarketEarningsPage, MarketAdminPage, MarketBookingsPage } from './pages/marketplace/MarketPages';
 const ClassroomPage = lazy(() => import('./pages/learning/ClassroomPage').then(m => ({ default:m.ClassroomPage })));
+const InformationPage = lazy(() => import('./pages/common/InformationPage').then(m => ({ default:m.InformationPage })));
+
+const PreparationAnalyticsPage = lazy(() => import('./pages/preparation/PreparationAnalyticsPage').then(m => ({ default: m.PreparationAnalyticsPage })));
+const StudyWorkspacePage = lazy(() => import('./pages/study/StudyWorkspacePage').then(m => ({ default: m.StudyWorkspacePage })));
+const BriefingPlayerPage = lazy(() => import('./pages/briefings/BriefingPlayerPage').then(m => ({ default: m.BriefingPlayerPage })));
+const RevisionCollectionsPage = lazy(() => import('./pages/briefings/RevisionCollectionsPage').then(m => ({ default: m.RevisionCollectionsPage })));
+const ModerationPage = lazy(() => import('./pages/briefings/CreatorBriefings').then(m => ({ default: m.ModerationPage })));
+const MyPreparationPage = lazy(() => import('./pages/preparation/MyPreparationPage').then(m => ({ default: m.MyPreparationPage })));
+const PreparationCalendarPage = lazy(() => import('./pages/preparation/PreparationCalendarPage').then(m => ({ default: m.PreparationCalendarPage })));
+const CreatorAnalyticsPage = lazy(() => import('./pages/creator/CreatorPages').then(m => ({ default: m.CreatorAnalyticsPage })));
+const CreatorOnboardingPage = lazy(() => import('./pages/creator/CreatorPages').then(m => ({ default: m.CreatorOnboardingPage })));
+const CreatorPublicProfilePage = lazy(() => import('./pages/creator/CreatorPages').then(m => ({ default: m.CreatorPublicProfilePage })));
+const CreatorSpacePage = lazy(() => import('./pages/creator/CreatorPages').then(m => ({ default: m.CreatorSpacePage })));
+const CommunityPage = lazy(() => import('./pages/community/CommunityPages').then(m => ({ default: m.CommunityPage })));
+const JobsPage = lazy(() => import('./pages/community/CommunityPages').then(m => ({ default: m.JobsPage })));
+const SearchPage = lazy(() => import('./pages/community/CommunityPages').then(m => ({ default: m.SearchPage })));
+const CommunityAdminPage = lazy(() => import('./pages/community/CommunityPages').then(m => ({ default: m.CommunityAdminPage })));
+const AssessmentPage = lazy(() => import('./pages/learning/AssessmentPages').then(m => ({ default: m.AssessmentPage })));
+const NewAssessmentPage = lazy(() => import('./pages/learning/AssessmentPages').then(m => ({ default: m.NewAssessmentPage })));
+const AttemptPage = lazy(() => import('./pages/learning/AssessmentPages').then(m => ({ default: m.AttemptPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,7 +73,12 @@ function HomeRoute() {
   if (backendStatus.isLiveBackend && user?.onboardingCompleted === false) {
     return <Navigate to="/onboarding" replace />;
   }
-  return <StudentHomePage />;
+  return <DiscoveryHomePage />;
+}
+
+function OnboardingRoute() {
+  const { user } = useAuth();
+  return user?.onboardingCompleted ? <Navigate to="/" replace /> : <StudentOnboardingPage />;
 }
 
 function CreatorRoute({ children }) {
@@ -80,11 +90,13 @@ export function CrowRoutes() {
   const futureModules = NAVIGATION_ITEMS.filter((item) => !item.available);
 
   return (
+    <Suspense fallback={<LoadingState label="Opening CROW workspace..." />}>
     <Routes>
       {/* Public Auth Routes */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/information/:page" element={<InformationPage />} />
 
       {/* Authenticated App Shell */}
       <Route
@@ -95,7 +107,7 @@ export function CrowRoutes() {
         }
       >
         <Route index element={<HomeRoute />} />
-        <Route path="/onboarding" element={<StudentOnboardingPage />} />
+        <Route path="/onboarding" element={<OnboardingRoute />} />
         <Route path="/preparation" element={<MyPreparationPage />} />
         <Route path="/preparation/calendar" element={<PreparationCalendarPage />} />
         <Route path="/preparation/analytics" element={<PreparationAnalyticsPage />} />
@@ -159,6 +171,7 @@ export function CrowRoutes() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 
