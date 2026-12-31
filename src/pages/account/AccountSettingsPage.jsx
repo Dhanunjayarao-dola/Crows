@@ -86,7 +86,7 @@ export function AccountSettingsPage() {
           <h2 className="text-base font-semibold text-[var(--crow-text-primary)]">
             Profile & Privacy
           </h2>
-          <Link to="/onboarding" className="text-xs text-[var(--crow-accent-lavender)] hover:underline">
+          <Link to="/onboarding?edit=1" className="text-xs text-[var(--crow-accent-lavender)] hover:underline">
             Edit Exam & Subject Onboarding
           </Link>
         </div>

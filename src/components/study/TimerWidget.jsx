@@ -63,6 +63,7 @@ export function TimerWidget() {
       { ...geometry, x: clamp(r.left + delta[0],0,window.innerWidth-r.width),
         y: clamp(r.top + delta[1],0,window.innerHeight-r.height) });
   }
+  if (mode === 'hidden') return null;
   if (mode === 'minimized') return <button className="crow-timer-min" onClick={() => setMode('expanded')}
     aria-label="Open study timer"><Timer size={20}/>{session && <span>{formatDuration(elapsed)}</span>}</button>;
   const subjects = catalog?.subjects || [];
@@ -80,6 +81,7 @@ export function TimerWidget() {
       <button type="button" aria-label={mode === 'expanded' ? 'Compact timer' : 'Expand timer'}
         onClick={() => setMode(mode === 'expanded' ? 'compact' : 'expanded')}><Maximize2 size={15}/></button>
       <button type="button" aria-label="Minimize timer" onClick={() => setMode('minimized')}><Minimize2 size={15}/></button>
+      <button type="button" aria-label="Hide timer" onClick={() => setMode('hidden')}>×</button>
     </div>
     <div className="crow-timer-face" style={{ width: geometry.size, height: geometry.size }}
       aria-label={'Elapsed ' + formatDuration(elapsed)}>

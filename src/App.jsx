@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { StudyTimerProvider } from './context/StudyTimerContext';
 const PdfReaderPage = lazy(() => import('./pages/study/PdfReaderPage').then(m => ({ default:m.PdfReaderPage })));
@@ -78,7 +78,8 @@ function HomeRoute() {
 
 function OnboardingRoute() {
   const { user } = useAuth();
-  return user?.onboardingCompleted ? <Navigate to="/" replace /> : <StudentOnboardingPage />;
+  const [params] = useSearchParams();
+  return user?.onboardingCompleted && !params.has('edit') ? <Navigate to="/" replace /> : <StudentOnboardingPage />;
 }
 
 function CreatorRoute({ children }) {

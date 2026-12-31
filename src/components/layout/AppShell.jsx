@@ -31,6 +31,7 @@ import { NAVIGATION_ITEMS } from '../../config/navigation';
 import { ROLES_META } from '../../config/taxonomy';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useStudyTimer } from '../../context/StudyTimerContext';
 import {
   listNotifications,
   markNotificationRead,
@@ -59,6 +60,7 @@ const ICON_MAP = {
 export function AppShell() {
   const { user, logout, backendStatus, hasRole } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { mode: timerMode, setMode: setTimerMode } = useStudyTimer();
   const navigate = useNavigate();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -313,16 +315,21 @@ export function AppShell() {
                 </div>
 
                 <div className="mt-2 space-y-1">
+                  <button type="button" onClick={() => {
+                    setOpenMenu(null); setTimerMode(timerMode === 'hidden' ? 'expanded' : 'hidden');
+                  }} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-[var(--crow-bg-surface)]">
+                    <Clock className="h-3.5 w-3.5" />{timerMode === 'hidden' ? 'Restore study timer' : 'Hide study timer'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
                       setOpenMenu(null);
-                      navigate('/onboarding');
+                      navigate('/settings');
                     }}
                     className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-[var(--crow-bg-surface)]"
                   >
                     <User className="h-3.5 w-3.5" />
-                    <span>Student Onboarding & Preferences</span>
+                    <span>Profile & Preferences</span>
                   </button>
                   <button
                     type="button"

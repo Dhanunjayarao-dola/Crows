@@ -506,7 +506,7 @@ export function StudentOnboardingPage() {
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState(user?.fullName || '');
-  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
+  const avatarUrl = user?.avatarUrl || '';
   const [targetExamSlugs, setTargetExamSlugs] = useState(user?.targetExamSlugs || ['rrb-je']);
   const [targetSubjectSlugs, setTargetSubjectSlugs] = useState(
     user?.targetSubjectSlugs || ['network-theory']
@@ -591,13 +591,9 @@ export function StudentOnboardingPage() {
               onChange={(e) => setFullName(e.target.value)}
               required
             />
-            <Input
-              id="onboard-avatar"
-              label="Profile Picture URL (Optional)"
-              value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
-              placeholder="https://..."
-            />
+            <p className="text-sm text-[var(--crow-text-secondary)]">
+              Profile photos are optional. Image upload is not available in this release.
+            </p>
           </div>
         </Card>
 

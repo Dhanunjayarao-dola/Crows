@@ -32,6 +32,8 @@ Deno.serve(async req=>{
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id||''))
       return reply({error:'Invalid request'},400);
     if(body.action==='upload') {
+      if(env('CROW_BRIEFING_UPLOADS_ENABLED')!=='true')
+        return reply({error:'Video uploads are not currently available'},503);
       if(!Number.isSafeInteger(body.size)||body.size<1||body.size>briefingUploadLimit(env('CROW_BRIEFING_MAX_UPLOAD_BYTES'))||
         !['video/mp4','video/webm','video/quicktime'].includes(body.type))
         return reply({error:'Invalid video'},400);

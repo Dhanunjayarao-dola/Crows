@@ -1,5 +1,9 @@
 # CROW Development Status
 
+## Public preview release
+
+https://crowhub.pages.dev/ publishes a limited static discovery preview on Cloudflare Pages Free. Public signup and video uploads are disabled. Streaming and authenticated workspaces remain unavailable in this release. Production Edge Functions are deployed except payments. The 129/129 regression suite and production build passed. See [release handover](docs/FINAL_RELEASE_HANDOVER.md) for measured performance, remaining acceptance and February activation steps. Natural token refresh remains pending.
+
 ## Phase 9 — Free Early Access readiness
 
 Home now routes completed students to discovery, with live landscape rooms first and portrait Daily Briefings. Empty states reflect the hosted development content. Signed-in desktop and a mobile-sized Home were inspected. Preparation remains separate.

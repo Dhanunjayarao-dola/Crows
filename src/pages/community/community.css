@@ -30,3 +30,5 @@
   border: 1px solid var(--crow-border); border-radius: .5rem; padding: .4rem; }
 .community-suggestions a { display: block; padding: .5rem; text-decoration: none; }
 .community-suggestions small { color: var(--crow-text-secondary); }
+.community-advanced { margin: 12px 0; }
+.community-advanced > summary { cursor: pointer; width: fit-content; color: var(--crow-text-secondary); }

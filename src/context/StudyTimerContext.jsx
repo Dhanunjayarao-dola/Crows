@@ -34,7 +34,7 @@ export function StudyTimerProvider({ children }) {
     setSnapshot(null); setDraft({}); setError('');
     let preference = 'minimized';
     try { preference = localStorage.getItem('crow_timer_mode_' + uid) || preference; } catch { /* optional */ }
-    updateMode(['minimized','compact','expanded'].includes(preference) ? preference : 'minimized');
+    updateMode(['hidden','minimized','compact','expanded'].includes(preference) ? preference : 'minimized');
     refresh();
     const sync = () => refresh();
     window.addEventListener('crow-study-change', sync);

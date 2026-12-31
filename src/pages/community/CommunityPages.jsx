@@ -53,6 +53,8 @@ export function SearchPage() {
       <button>Search</button></form>
     <div className="community-tabs"><button onClick={() => update('category','')} aria-pressed={!filters.category}>All</button>
       {SEARCH_CATEGORIES.map(([id,label]) => <button key={id} aria-pressed={filters.category === id} onClick={() => update('category',id)}>{label}</button>)}</div>
+    <details className="community-advanced">
+      <summary>Advanced filters</summary>
     <div className="community-filters">
       {[['exam','Exam',examRows],['subject','Subject',subjectRows],['language','Language',languageRows],
         ['price','Price',[['free','Free'],['paid','Paid']]],['difficulty','Difficulty',['introductory','intermediate','advanced'].map(x=>[x,x])],
@@ -61,6 +63,7 @@ export function SearchPage() {
       {['topic','after','before'].map(k => <label key={k}>{k}<input type={k === 'topic' ? 'text' : 'date'} value={filters[k] || ''}
         onChange={e => update(k,e.target.value)} /></label>)}
     </div>
+    </details>
     <Notice text={result.error || a.message}/>
     {q.length < 2 ? <section><h2>Recent searches</h2>{settings.data?.recent?.map(s => <button key={s} onClick={() => update('q',s)}>{s}</button>)}
       <button onClick={() => a.run(async () => { await community('clear_recent'); settings.reload(); })}>Clear history</button></section> :
