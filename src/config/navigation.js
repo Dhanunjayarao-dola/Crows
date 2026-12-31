@@ -73,8 +73,8 @@ export const NAVIGATION_ITEMS = [
     label: 'Public Interaction Box',
     path: '/qa',
     icon: 'MessageSquareText',
-    phase: 3,
-    available: false,
+    phase: 8,
+    available: true,
     description: 'Searchable public educational Q&A archive with accepted answers.',
   },
   {
@@ -88,11 +88,11 @@ export const NAVIGATION_ITEMS = [
   },
   {
     id: 'job-information',
-    label: 'Job Information',
+    label: 'Job and Recruitment Hub',
     path: '/jobs',
     icon: 'Briefcase',
-    phase: 3,
-    available: false,
+    phase: 8,
+    available: true,
     description: 'Verified recruitment notices, deadlines, syllabi, and cutoffs.',
   },
   {

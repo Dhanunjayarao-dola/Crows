@@ -1,5 +1,32 @@
 # Consolidated outstanding acceptance
 
+## Phase 8
+
+- Passed locally: 124/124 tests and production build, with chunk-size warnings.
+- Passed on the designated development database in a rollback-only transaction:
+  SQL permission, anonymity, ownership, voting, search, recruitment review,
+  notification deduplication and attachment authorization checks.
+- Migration 014 was applied once and registered; history matches 001–014.
+  The updated academy-material function was deployed. Final counts are 63
+  taxonomy records, three Auth users and four financial ledger rows.
+- Two independent authenticated browser sessions passed discussion creation,
+  anonymous projection, voting, saving, reporting, search, unauthorized staff
+  actions, private PDF upload/read and cross-account unlinked PDF and notification
+  denial. Temporary content and files were removed. SQL claim tests also covered
+  recruitment review and notification deduplication.
+- Existing security and application fingerprints matched except auth.users.
+  The Auth count remained three; aggregate fingerprint evidence cannot identify
+  changed fields or establish their cause. No explicit Auth updates were made.
+- Positive staff moderation, recruitment verification and document review over
+  authenticated HTTP remain pending. Staff provisioning requires separate owner
+  approval. The broker's direct client execution is denied.
+- Notification delivery occurs on app visits. Production scheduling and
+  attachment malware scanning remain unverified operational work.
+- Prior Phase 7 refund, administrator provisioning, second-buyer HTTP,
+  concurrent authenticated checkout and exact webhook replay remain pending.
+  Earlier media, faculty, classroom and natural token refresh checks remain open.
+  Production payments, withdrawals and settlements remain disabled.
+
 ## Consolidated hosted acceptance checkpoint
 
 The previous independent authenticated HTTP run passed 26/26 checks. It covered

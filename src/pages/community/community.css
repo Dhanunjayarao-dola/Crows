@@ -1,0 +1,32 @@
+.community-page { max-width: 1100px; margin: 0 auto; color: var(--crow-text-primary); }
+.community-page h1 { font-size: 1.7rem; font-weight: 750; margin-bottom: .4rem; }
+.community-page h2 { font-size: 1.2rem; font-weight: 700; margin: .8rem 0; }
+.community-page p,.community-page small { color: var(--crow-text-secondary); }
+.community-page section,.community-page details { margin: 1rem 0; }
+.community-page summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.community-page label { display: flex; gap: .35rem; flex-direction: column; font-size: .85rem; }
+.community-page label:has(input[type=checkbox]) { flex-direction: row; align-items: center; }
+.community-page input:not([type=checkbox]),.community-page select,.community-page textarea,.community-searchbar input {
+  background: var(--crow-bg-main); color: var(--crow-text-primary); border: 1px solid var(--crow-border);
+  border-radius: .45rem; padding: .55rem .7rem; min-width: 0;
+}
+.community-page textarea { min-height: 7rem; resize: vertical; }
+.community-page button,.community-searchbar button {
+  border: 1px solid var(--crow-border); border-radius: .45rem; padding: .4rem .7rem;
+  background: var(--crow-bg-surface); color: var(--crow-text-primary); cursor: pointer;
+}
+.community-page button[aria-pressed=true] { border-color: var(--crow-accent-lavender); color: var(--crow-accent-lavender); }
+.community-page button:disabled { opacity: .5; cursor: not-allowed; }
+.community-page a,.community-suggestions a { color: var(--crow-accent-lavender); text-decoration: underline; }
+.community-filters,.community-tabs,.community-row { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; margin: .8rem 0; }
+.community-form { display: grid; gap: .8rem; max-width: 720px; padding: .8rem 0; }
+.community-item { border-bottom: 1px solid var(--crow-border); padding: 1rem 0; }
+.community-item > a { display: block; font-weight: 650; margin: .25rem 0; }
+.community-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.community-notice { color: var(--crow-accent-lavender); margin: .5rem 0; }
+.community-searchbar { position: relative; display: flex; gap: .3rem; width: 100%; }
+.community-searchbar input { flex: 1; width: 100%; font-size: .85rem; }
+.community-suggestions { position: absolute; top: 100%; z-index: 45; width: 100%; background: var(--crow-bg-secondary);
+  border: 1px solid var(--crow-border); border-radius: .5rem; padding: .4rem; }
+.community-suggestions a { display: block; padding: .5rem; text-decoration: none; }
+.community-suggestions small { color: var(--crow-text-secondary); }

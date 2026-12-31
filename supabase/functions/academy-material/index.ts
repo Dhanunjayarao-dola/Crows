@@ -14,10 +14,12 @@ Deno.serve(async req=>{
  const admin=createClient(env('SUPABASE_URL'),env('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
  const {data:{user},error}=await admin.auth.getUser(auth.slice(7));
  if(error||!user)return reply({error:'Authentication required'},401);
- const {id,documentId,verification,assignmentId,studentId}=await req.json();
+ const {id,documentId,verification,staffReview,assignmentId,studentId}=await req.json();
  if(!uuid.test(id||'')||!uuid.test(documentId||''))return reply({error:'Invalid request'},400);
  if((assignmentId||studentId)&&(!uuid.test(assignmentId||'')||!uuid.test(studentId||'')))return reply({error:'Invalid request'},400);
- const path=assignmentId?await admin.rpc('crow_academy_submission_document',{
+ const path=staffReview===true&&verification===true&&!assignmentId
+ ?await admin.rpc('crow_phase8_review_document',{u:user.id,i:id,d:documentId})
+ :assignmentId?await admin.rpc('crow_academy_submission_document',{
  p_uid:user.id,p_assignment:assignmentId,p_student:studentId,p_document:documentId
  }):await admin.rpc('crow_academy_document',{p_uid:user.id,p_id:id,p_document:documentId,p_verification:verification===true});
  if(path.error||!path.data)return reply({error:'Access denied'},403);

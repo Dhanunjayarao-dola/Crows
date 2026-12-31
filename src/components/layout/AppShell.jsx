@@ -34,11 +34,12 @@ import { useTheme } from '../../context/ThemeContext';
 import {
   listNotifications,
   markNotificationRead,
-  searchPhase1Catalog,
 } from '../../lib/dataAdapter';
 import { CrowLogo } from '../brand/CrowLogo';
 import { Badge } from '../ui/Primitives';
 import { TimerWidget } from '../study/TimerWidget';
+import { SearchBar } from '../../pages/community/CommunityPages';
+import { community } from '../../lib/community/service';
 
 const ICON_MAP = {
   Home,
@@ -62,8 +63,6 @@ export function AppShell() {
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState(null);
   const [openMenu, setOpenMenu] = useState(null); // 'notifications' | 'create' | 'account' | null
   const [notifications, setNotifications] = useState([]);
   const [serviceError, setServiceError] = useState('');
@@ -73,7 +72,8 @@ export function AppShell() {
   useEffect(() => {
     let active = true;
     if (user?.id) {
-      listNotifications(user.id).then((items) => {
+      (backendStatus.isLiveBackend ? community("sync").catch(() => null) : Promise.resolve())
+        .then(() => listNotifications(user.id)).then((items) => {
         if (active) setNotifications(items);
       }).catch(err => { if (active) setServiceError(err.message); });
     } else {
@@ -82,34 +82,12 @@ export function AppShell() {
     return () => {
       active = false;
     };
-  }, [user?.id]);
-
-  useEffect(() => {
-    const trimmed = searchQuery.trim();
-    if (!trimmed) {
-      setSearchResults(null);
-      return undefined;
-    }
-    let cancelled = false;
-    const t = setTimeout(async () => {
-      try {
-        const res = await searchPhase1Catalog(trimmed);
-        if (!cancelled) setSearchResults(res);
-      } catch (err) {
-        if (!cancelled) { setSearchResults(null); setServiceError(err.message); }
-      }
-    }, 120);
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, [searchQuery]);
+  }, [user?.id, backendStatus.isLiveBackend]);
 
   useEffect(() => {
     function handleOutsideClick(e) {
       if (topbarRef.current && !topbarRef.current.contains(e.target)) {
         setOpenMenu(null);
-        setSearchResults(null);
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
@@ -165,137 +143,8 @@ export function AppShell() {
           </span>
         </div>
 
-        {/* Global Search (Phase 1 Catalog Scope) */}
-        <div className="relative flex-1 max-w-md hidden md:block">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--crow-text-muted)]"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search exams, subjects, creators, academies..."
-            aria-label="Global Phase 1 search"
-            className="h-9 w-full rounded-md border border-[var(--crow-border)] bg-[var(--crow-bg-main)] pl-9 pr-3 text-sm text-[var(--crow-text-primary)] placeholder:text-[var(--crow-text-muted)] focus:border-[var(--crow-accent)] focus:outline-none"
-          />
-
-          {searchResults && (
-            <div
-              role="region"
-              aria-label="Search results"
-              className="absolute left-0 right-0 top-11 z-40 max-h-96 overflow-y-auto rounded-lg border border-[var(--crow-border)] bg-[var(--crow-bg-secondary)] p-3 shadow-xl"
-            >
-              <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--crow-text-muted)]">
-                <span>Phase 1 Catalog Search</span>
-                <span>Full cross-content FTS in Phase 3</span>
-              </div>
-
-              {searchResults.exams.length === 0 &&
-              searchResults.subjects.length === 0 &&
-              searchResults.creators.length === 0 &&
-              searchResults.institutes.length === 0 ? (
-                <p className="py-4 text-center text-xs text-[var(--crow-text-secondary)]">
-                  No Phase 1 matches found for “{searchQuery}”.
-                </p>
-              ) : (
-                <div className="space-y-3 text-xs">
-                  {searchResults.exams.length > 0 && (
-                    <div>
-                      <p className="mb-1 font-semibold text-[var(--crow-text-secondary)]">Examinations</p>
-                      <div className="space-y-1">
-                        {searchResults.exams.map((e) => (
-                          <button
-                            key={e.slug}
-                            type="button"
-                            onClick={() => {
-                              setSearchResults(null);
-                              setSearchQuery('');
-                              navigate(`/?exam=${e.slug}`);
-                            }}
-                            className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left hover:bg-[var(--crow-bg-surface)]"
-                          >
-                            <span className="font-medium text-[var(--crow-text-primary)]">{e.name}</span>
-                            <span className="text-[var(--crow-text-muted)]">{e.category}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {searchResults.subjects.length > 0 && (
-                    <div>
-                      <p className="mb-1 font-semibold text-[var(--crow-text-secondary)]">Subjects</p>
-                      <div className="space-y-1">
-                        {searchResults.subjects.map((s) => (
-                          <button
-                            key={s.slug}
-                            type="button"
-                            onClick={() => {
-                              setSearchResults(null);
-                              setSearchQuery('');
-                              navigate(`/preparation?subject=${s.slug}`);
-                            }}
-                            className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left hover:bg-[var(--crow-bg-surface)]"
-                          >
-                            <span className="font-medium text-[var(--crow-text-primary)]">{s.name}</span>
-                            <span className="text-[var(--crow-text-muted)]">{s.domain}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {searchResults.creators.length > 0 && (
-                    <div>
-                      <p className="mb-1 font-semibold text-[var(--crow-text-secondary)]">Creators</p>
-                      <div className="space-y-1">
-                        {searchResults.creators.map((c) => (
-                          <button
-                          key={c.displayHandle}
-                            type="button"
-                            onClick={() => {
-                              setSearchResults(null);
-                              setSearchQuery('');
-                              navigate(`/creators/${c.displayHandle}`);
-                            }}
-                            className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left hover:bg-[var(--crow-bg-surface)]"
-                          >
-                            <span className="font-medium text-[var(--crow-text-primary)]">{c.fullName}</span>
-                            <span className="text-[var(--crow-accent-lavender)]">@{c.displayHandle}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {searchResults.institutes.length > 0 && (
-                    <div>
-                      <p className="mb-1 font-semibold text-[var(--crow-text-secondary)]">CROW Academies</p>
-                      <div className="space-y-1">
-                        {searchResults.institutes.map((i) => (
-                          <button
-                            key={i.id}
-                            type="button"
-                            onClick={() => {
-                              setSearchResults(null);
-                              setSearchQuery('');
-                              navigate(`/academies/${i.slug}`);
-                            }}
-                            className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left hover:bg-[var(--crow-bg-surface)]"
-                          >
-                            <span className="font-medium text-[var(--crow-text-primary)]">{i.name}</span>
-                            <span className="text-[var(--crow-text-muted)]">{i.verificationStatus}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        <div className="flex-1 max-w-md hidden md:block"><SearchBar /></div>
+        <Link to="/search" className="md:hidden p-2" aria-label="Global search"><Search size={18}/></Link>
 
         {/* Top Bar Actions */}
         <div className="flex items-center gap-1.5">

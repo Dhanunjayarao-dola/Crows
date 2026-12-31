@@ -35,6 +35,7 @@ import {
   AcademyPublicProfilePage,
 } from './pages/academies/AcademyPages';
 import { AccountSettingsPage } from './pages/account/AccountSettingsPage';
+import { CommunityPage, JobsPage, SearchPage, CommunityAdminPage } from './pages/community/CommunityPages';
 import { FuturePhasePage } from './pages/common/FuturePhasePage';
 import { LiveRoomsPage, LiveRoomPage, NewLiveRoom } from './pages/live/LiveRoomsPage';
 import { AcademyWorkspace, AcademyReview, MyCourses } from './pages/academies/AcademyEcosystem';
@@ -141,6 +142,10 @@ export function CrowRoutes() {
 
         {/* Account Settings */}
         <Route path="/settings" element={<AccountSettingsPage />} />
+        <Route path="/qa" element={<CommunityPage />} />
+        <Route path="/jobs" element={<JobsPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/platform/moderation" element={<CommunityAdminPage />} />
 
         {/* Phase 2-6 Honest Navigation Destinations */}
         {futureModules.map((mod) => (

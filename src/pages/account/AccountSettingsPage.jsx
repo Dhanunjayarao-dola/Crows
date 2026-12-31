@@ -4,6 +4,7 @@ import { Shield, Trash2 } from 'lucide-react';
 import { ROLES_META } from '../../config/taxonomy';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { NotificationPreferences } from '../community/CommunityPages';
 import {
   Alert,
   Badge,
@@ -76,6 +77,9 @@ export function AccountSettingsPage() {
 
       {notice && <Alert tone="success">{notice}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
+      {backendStatus.isLiveBackend && <Card><NotificationPreferences />
+        <Link to="/platform/moderation" className="text-sm underline">Staff moderation workspace</Link>
+      </Card>}
 
       <Card className="space-y-4">
         <div className="flex items-center justify-between">

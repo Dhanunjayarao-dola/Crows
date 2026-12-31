@@ -1,5 +1,42 @@
 # CROW Development Status
 
+**Phase 8 hosted acceptance — conditional.**
+Implemented Public Interaction Box, Job and Recruitment Hub, unified search,
+notification preferences and scoped moderation. See
+[Phase 8 architecture](docs/PHASE_8_ARCHITECTURE.md).
+
+- 124/124 application tests passed across 18 files on a serial rerun with a
+  15-second timeout. The initial two-worker run timed out in one calendar test.
+  Production build succeeded with Vite chunk-size warnings. Original logo blob
+  unchanged.
+- Hosted rollback-only Migration 014 rehearsal and SQL assertions passed
+  after correcting SQL variable ambiguity. Migration SHA-256
+  `6F9728D1354C0F58C3A4EDF63223E34370023606113248631EFB8B76279C3400`.
+  Rehearsal SHA-256
+  `AD1D183E9226EDD099B653BB88078CBD2BC182A89477D28BEE12AC59DDACA2D0`.
+- Migration 014 was applied once and registered. History is 001–014. The
+  updated academy-material function was deployed. No staff scopes were granted.
+- Independent authenticated browser sessions verified discussions, anonymous
+  presentation, voting, saving, reporting, search, unauthorized moderation and
+  job verification denial, private PDF upload and signed access, unlinked PDF
+  denial and notification isolation. Temporary fixtures were removed.
+- Existing security fingerprints and all existing application table fingerprints
+  except auth.users matched the baseline. Auth remains at three users, but its
+  aggregate fingerprint changed during browser testing. The baseline cannot
+  identify changed fields or establish the cause. The tests made no explicit
+  Auth updates. Taxonomy remains 63 and the ledger has four rows. All 12 new
+  private tables have RLS and the private bucket is empty.
+- SQL assertions used transaction-local claims for ownership, anonymous
+  presentation, votes, moderation, recruitment review, notification
+  deduplication, private search and attachment checks. Positive staff review,
+  moderation and verification workflows remain pending authorized scope
+  provisioning. No administrator privileges were granted.
+- Phase 7 genuine refunds, secure administrator provisioning, independent
+  second-buyer HTTP checkout and financial isolation, concurrent authenticated
+  checkout and exact webhook replay remain pending. Earlier media, classroom,
+  faculty and automatic token-refresh checks remain open. Payments, withdrawals
+  and settlements remain disabled.
+
 **Phase 7 hosted checkpoint — conditional.** Migration 013 was applied once
 and registered. History is 001–013. Both marketplace Edge Functions deployed.
 All 19 marketplace tables have RLS, no direct client table grants, and

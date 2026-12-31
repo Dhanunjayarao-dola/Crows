@@ -346,6 +346,7 @@ export function PreparationCalendarPage() {
         {days.map(d => {
           const scheduled = data.tasks.filter(t => t.taskDate === d && t.scheduleState !== 'cancelled');
           const planned = previews(d).length;
+          const deadlines = data.targets.filter(t => t.targetDate === d).length;
           return <button key={d} type="button" aria-pressed={d === selected} aria-label={d + ', ' + scheduled.length + ' tasks, ' + planned + ' planned recurrences'}
             onClick={() => setSelected(d)}
             className={'min-h-14 rounded border p-1 text-left text-xs sm:min-h-20 sm:p-2 ' + (d === selected
@@ -353,6 +354,7 @@ export function PreparationCalendarPage() {
             <span className="font-semibold">{Number(d.slice(-2))}{d === today ? ' · Today' : ''}</span>
             <span className="mt-1 block text-[var(--crow-text-muted)]">{scheduled.filter(t => t.status === 'completed').length}/{scheduled.length} done</span>
             {planned > 0 && <span className="block">{planned} planned</span>}
+            {deadlines > 0 && <span className="block">{deadlines} deadlines</span>}
           </button>;
         })}
       </div>
@@ -360,6 +362,8 @@ export function PreparationCalendarPage() {
     {loading ? <p>Loading calendar…</p> : <>
       <Card className="space-y-3">
         <h2 className="text-lg font-semibold">{selected} · Daily preparation</h2>
+        {data.targets.filter(t=>t.targetDate===selected).map(t=><p key={t.id} className="text-sm">
+          Deadline · {t.title} · {t.examSlug}</p>)}
         {tasks.length === 0 && <p className="text-sm">No recorded tasks for this date.</p>}
         {tasks.map(t => <TaskRow key={t.id} task={t} date={selected} busy={busy} run={run} update={update}
           subjectId={data.subjects.find(s => s.slug === t.subjectSlug)?.id} />)}

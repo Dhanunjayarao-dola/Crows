@@ -108,6 +108,7 @@ export function StudentHomePage() {
     <nav aria-label="More discovery" className="flex flex-wrap gap-5 mt-6 border-t border-[var(--crow-border)] py-5 text-sm">
       <Link to="/hourly-learning">Hourly Learning</Link><Link to="/academies">CROW Academies</Link>
       <Link to="/resources">Study resources</Link><Link to="/roadmaps">Roadmaps</Link><Link to="/qa">Community discussions</Link>
+      <Link to="/jobs">Job and recruitment hub</Link><Link to="/search">Global search</Link>
     </nav>
   </div>;
 }

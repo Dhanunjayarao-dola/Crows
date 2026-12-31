@@ -1,6 +1,44 @@
-# CROW --- PRODUCT_SPEC.md --- V5.7 consolidated implementation specification
+# CROW --- PRODUCT_SPEC.md --- V5.8 consolidated implementation specification
+
+### Phase 8 — Community and discovery
+
+Public Interaction Box supports exam, subject, topic and language discussions,
+PYQs, strategies, answers, follow-ups, accepted answers, helpful votes and saves.
+Authors may choose anonymous presentation while remaining accountable to
+authorized moderators. Educational attachments require permission. Reporting,
+copyright complaints, rate limits and moderation protect the community.
+Private messaging and unrelated social networking are outside scope.
+
+Job and Recruitment Hub covers railway, SSC, banking, UPSC, state PSC,
+technical and other examinations. Listings distinguish submissions from
+verified official notices. Record organization, notice number, publication
+and application dates, vacancies, eligibility, fees, selection, pattern,
+syllabus, official links, admit cards, exam dates, results, cutoffs, document
+verification and last review. Students privately track status, save
+opportunities and add deadlines to the preparation calendar. Show an empty
+state when no verified notice exists. Never invent official information.
+
+Global Search covers published briefings, rooms, hourly learning, mentorship,
+academies, courses, resources, assessments, public roadmaps, creators,
+discussions and recruitment. Support suggestions, recent searches, category,
+exam, subject, topic, language, price, difficulty, availability and date filters.
+Rank by educational relevance and freshness. Exclude private records,
+unpublished content, suspended accounts and restricted academy material.
+
+Notifications cover answers, accepted answers, replies, followed creators,
+upcoming sessions, saved deadlines, verified updates and academy announcements,
+with read states, preferences and deduplication. Administration uses separately
+approved least-privilege scopes for moderation, recruitment, verification and
+account restrictions. Public self-promotion is forbidden. Financial
+administration remains separate. Production payments, withdrawals and
+settlements remain disabled.
 
 ### Change history
+
+- V5.8 — Phase 8 adds educational discussions, recruitment discovery, unified
+  full-text search, scoped moderation and deduplicated notifications. Home
+  remains a discovery surface. Private preparation, documents and academy
+  materials remain excluded from public search. See [Phase 8 architecture](docs/PHASE_8_ARCHITECTURE.md).
 
 - V5.7 — Phase 7 marketplace, configurable pricing and commission snapshots,
   session packages, server-authoritative orders, entitlements, refunds and
